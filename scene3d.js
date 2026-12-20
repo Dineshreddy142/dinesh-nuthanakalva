@@ -12,6 +12,53 @@ const PALETTE = {
 };
 
 /**
+ * Create a soft radial glow texture for nebula sprites and bokeh stars.
+ */
+function createGlowTexture(innerColor, midColor) {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, innerColor);
+  grad.addColorStop(0.42, midColor);
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(canvas);
+}
+
+/**
+ * Create soft volumetric 3D nebula clouds for cosmic depth.
+ */
+function createNebulaClouds() {
+  const group = new THREE.Group();
+  const configs = [
+    { x: -6, y: 3.5, z: -12, scale: 16, inner: "rgba(139, 92, 246, 0.34)", mid: "rgba(109, 40, 217, 0.12)", speed: 0.22 },
+    { x: 6.5, y: -2.5, z: -14, scale: 18, inner: "rgba(168, 85, 247, 0.28)", mid: "rgba(76, 29, 149, 0.1)", speed: 0.18 },
+    { x: 0, y: 1.5, z: -16, scale: 22, inner: "rgba(99, 102, 241, 0.24)", mid: "rgba(49, 46, 129, 0.08)", speed: 0.14 },
+  ];
+
+  const sprites = configs.map((cfg, idx) => {
+    const tex = createGlowTexture(cfg.inner, cfg.mid);
+    const mat = new THREE.SpriteMaterial({
+      map: tex,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const sprite = new THREE.Sprite(mat);
+    sprite.position.set(cfg.x, cfg.y, cfg.z);
+    sprite.scale.set(cfg.scale, cfg.scale, 1);
+    group.add(sprite);
+    return { sprite, baseX: cfg.x, baseY: cfg.y, speed: cfg.speed, phase: idx * 2.1 };
+  });
+
+  return { group, sprites };
+}
+
+/**
  * Create the multi-layered holographic neural core for "core" mode.
  */
 function createCoreGroup() {
@@ -46,7 +93,7 @@ function createCoreGroup() {
       color: PALETTE.indigo,
       wireframe: true,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.14,
     })
   );
 
@@ -191,11 +238,13 @@ function createStarfield() {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
+  const starTex = createGlowTexture("rgba(255, 255, 255, 1)", "rgba(196, 181, 253, 0.45)");
   const material = new THREE.PointsMaterial({
     color: PALETTE.indigoSoft,
-    size: 0.048,
+    map: starTex,
+    size: 0.12,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.85,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -296,8 +345,11 @@ export function init3DScene(canvas) {
   rimLight.position.set(-5, -4, 3);
   scene.add(rimLight);
 
+  const nebula = createNebulaClouds();
+  scene.add(nebula.group);
+
   const core = createCoreGroup();
-  core.group.position.x = window.innerWidth > 900 ? 1.9 : 0;
+  core.group.position.set(0, 0, -1.8);
   scene.add(core.group);
 
   const grid = createGridGroup();
@@ -323,7 +375,7 @@ export function init3DScene(canvas) {
     core.group.visible = mode === "core";
     grid.group.visible = mode === "grid";
     matrix.group.visible = mode === "matrix";
-    stars.material.size = mode === "warp" ? 0.068 : 0.048;
+    stars.material.size = mode === "warp" ? 0.16 : 0.11;
     stars.material.color.setHex(mode === "warp" ? PALETTE.cyan : PALETTE.indigoSoft);
   }
 
@@ -365,7 +417,7 @@ export function init3DScene(canvas) {
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
-    core.group.position.x = w > 900 ? 1.9 : 0;
+    core.group.position.x = 0;
     if (reducedMotion) renderFrame(0);
   };
 
@@ -523,7 +575,14 @@ export function init3DScene(canvas) {
     camera.position.y += (parallaxY - camera.position.y) * 0.06;
     camera.lookAt(0, 0, mode === "grid" ? -3 : 0);
 
-    stars.points.rotation.y = reducedMotion ? 0 : t * 0.025;
+    stars.points.rotation.y = reducedMotion ? 0 : t * 0.022;
+    stars.points.rotation.x = reducedMotion ? 0 : scrollRatio * 0.18;
+
+    for (let i = 0; i < nebula.sprites.length; i++) {
+      const n = nebula.sprites[i];
+      n.sprite.position.x = n.baseX + Math.sin(t * n.speed + n.phase) * 1.1;
+      n.sprite.position.y = n.baseY + Math.cos(t * n.speed * 0.8 + n.phase) * 0.8;
+    }
     renderer.render(scene, camera);
   }
 

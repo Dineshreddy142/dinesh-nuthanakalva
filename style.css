@@ -19,9 +19,12 @@ html { scroll-behavior: smooth; }
 
 body {
   background:
-    radial-gradient(circle at 52% 18%, rgba(124, 58, 237, 0.22), transparent 38%),
-    radial-gradient(circle at 12% 72%, rgba(109, 40, 217, 0.14), transparent 35%),
+    radial-gradient(circle at 52% 16%, rgba(139, 92, 246, 0.24), transparent 40%),
+    radial-gradient(circle at 12% 72%, rgba(109, 40, 217, 0.18), transparent 38%),
+    radial-gradient(circle at 86% 82%, rgba(168, 85, 247, 0.14), transparent 36%),
+    radial-gradient(rgba(139, 92, 246, 0.12) 1px, transparent 1px),
     var(--bg);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
   color: var(--text);
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   line-height: 1.55;
