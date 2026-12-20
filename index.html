@@ -16,90 +16,84 @@
   <div class="cursor-glow" id="cursor-glow"></div>
   <canvas id="bg-canvas"></canvas>
 
-  <!-- Editorial Glass Navbar -->
-  <nav class="nav" aria-label="Primary Navigation">
-    <div class="nav-left">
+  <!-- Minimal Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
       <a href="#hero" class="nav-brand" id="nav-brand">DR.</a>
-      <span class="hud-status-pill" id="hud-mode-pill" title="Active 3D Scene">
-        <span class="hud-dot"></span>
-        <span id="hud-mode-label">SYS // CORE</span>
+      <span class="availability-pill">
+        <span class="badge-dot"></span>
+        <span id="availability-text">Available for Opportunities</span>
       </span>
     </div>
 
-    <ul class="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#certifications">Certifications</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
+    <div class="scene-switcher" role="group" aria-label="3D Background Mode">
+      <button class="scene-btn active" data-mode="core">Core</button>
+      <button class="scene-btn" data-mode="grid">Grid</button>
+      <button class="scene-btn" data-mode="warp">Warp</button>
+      <button class="scene-btn" data-mode="matrix">Matrix</button>
+    </div>
 
-    <div class="nav-actions">
-      <div class="scene-switcher" role="group" aria-label="3D Background Mode">
-        <button class="scene-btn active" data-mode="core">Core</button>
-        <button class="scene-btn" data-mode="grid">Grid</button>
-        <button class="scene-btn" data-mode="warp">Warp</button>
-        <button class="scene-btn" data-mode="matrix">Matrix</button>
-      </div>
-      <button class="btn btn-ghost btn-sm cmd-trigger" id="open-cmd" title="Open Command Palette (Ctrl+K)" aria-label="Open Command Palette">
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm cmd-trigger" id="open-cmd" title="Command Palette (Ctrl+K)" aria-label="Open Command Palette">
         <span class="cmd-label-desktop">⌘K</span>
         <span class="cmd-label-mobile">Menu</span>
       </button>
-      <button class="btn btn-ghost btn-sm sound-btn" id="sound-toggle" aria-pressed="false" title="Toggle Ambient Audio (Muted)" aria-label="Toggle Ambient Audio">
+      <button class="btn btn-ghost btn-sm" id="sound-toggle" aria-pressed="false" title="Toggle Ambient Audio (Muted)" aria-label="Toggle Ambient Audio">
         <span id="sound-icon">🔇</span>
       </button>
-      <button class="btn btn-ghost btn-sm" id="open-studio">+ Add / Manage</button>
+      <button class="btn btn-ghost btn-sm" id="open-studio">+ Studio</button>
       <a class="btn btn-sm" id="nav-hire-btn" href="mailto:ndineshreddy1428@gmail.com">Hire Me ↗</a>
     </div>
+  </header>
+
+  <!-- Floating Bottom Spatial Dock -->
+  <nav class="floating-dock" aria-label="Section Navigation">
+    <a href="#hero" class="dock-link active" data-section="hero">Overview</a>
+    <a href="#projects" class="dock-link" data-section="projects">Projects</a>
+    <a href="#experience" class="dock-link" data-section="experience">Experience</a>
+    <a href="#skills" class="dock-link" data-section="skills">Stack</a>
+    <a href="#certifications" class="dock-link" data-section="certifications">Certs</a>
+    <a href="#contact" class="dock-link" data-section="contact">Contact</a>
   </nav>
 
   <main class="content">
-    <!-- Hero -->
-    <section id="hero" class="section hero">
-      <div class="hero-copy">
-        <div class="badge">
-          <span class="badge-dot"></span>
-          <span id="availability-text">Available for Opportunities</span>
+    <!-- Editorial Hero Stage -->
+    <section id="hero" class="section hero-stage">
+      <div class="hero-center">
+        <div class="hero-portrait-pill" id="hero-photo-card">
+          <img id="hero-photo" src="dinesh.png" alt="Dinesh Reddy" />
+          <div class="portrait-pill-info">
+            <strong id="hero-card-name">Dinesh Reddy</strong>
+            <span id="hero-card-loc">Chennai, India</span>
+          </div>
+          <button id="open-intro-video" class="btn btn-sm btn-ghost portrait-play-btn" title="Watch Intro Video">▶ Intro</button>
         </div>
-        <p class="hero-eyebrow">Portfolio · Chennai, India</p>
+
         <h1 class="hero-title" id="hero-name">DINESH REDDY</h1>
+
         <div class="hero-role-line">
           <span id="role-typing"></span><span class="typing-cursor"></span>
         </div>
-        <p class="hero-desc" id="hero-desc"></p>
-        <div class="hero-cta">
-          <a href="#projects" class="btn">Explore Work ↓</a>
-          <button id="open-intro-video" class="btn btn-ghost">▶ Watch Intro</button>
-          <a href="#contact" class="btn btn-ghost">Get in Touch</a>
-        </div>
-        <div class="hero-telemetry">
-          <div class="telemetry-item">
-            <span class="telemetry-label">Specialization</span>
-            <span class="telemetry-val" id="hero-tel-spec">Agentic AI + Backend</span>
-          </div>
-          <div class="telemetry-item">
-            <span class="telemetry-label">Location</span>
-            <span class="telemetry-val" id="hero-tel-loc">Chennai, India</span>
-          </div>
-          <div class="telemetry-item">
-            <span class="telemetry-label">Quick Jump</span>
-            <span class="telemetry-val">Press Ctrl+K</span>
-          </div>
-        </div>
-      </div>
 
-      <div class="hero-visual">
-        <div class="hero-photo-card" id="hero-photo-card">
-          <div class="hero-photo-wrap">
-            <img id="hero-photo" src="dinesh.png" alt="Dinesh Reddy" />
+        <p class="hero-desc" id="hero-desc"></p>
+
+        <div class="hero-cta">
+          <a href="#projects" class="btn">Explore Showcase ↓</a>
+          <a href="#contact" class="btn btn-ghost">Start a Conversation</a>
+        </div>
+
+        <div class="hero-stats-strip">
+          <div class="stat-pill">
+            <span class="stat-label">Focus</span>
+            <strong id="hero-tel-spec">Agentic AI + Backend</strong>
           </div>
-          <div class="hero-photo-meta">
-            <div>
-              <strong id="hero-card-name">Dinesh Reddy</strong>
-              <span id="hero-card-loc">Chennai, India</span>
-            </div>
-            <span class="tag hud-tag-accent" id="hero-card-edu">CSE · 2026</span>
+          <div class="stat-pill">
+            <span class="stat-label">Education</span>
+            <strong id="hero-card-edu">CSE · Final Year</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Base</span>
+            <strong id="hero-tel-loc">Chennai, India</strong>
           </div>
         </div>
       </div>
@@ -110,35 +104,42 @@
       <div class="marquee-track" id="marquee-track"></div>
     </div>
 
-    <!-- Interactive Skills Matrix -->
-    <section id="skills" class="section">
+    <!-- Master-Detail Projects Showcase -->
+    <section id="projects" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">01 // Capabilities</div>
-          <h2>Tech Stack &amp; Matrix</h2>
-          <p class="section-sub">Filter core competencies across Agentic AI, Backend Engineering, and Automation.</p>
+          <div class="section-kicker">01 // Interactive Showcase</div>
+          <h2>Selected Projects</h2>
+          <p class="section-sub">Select a project from the rail to inspect it on stage, or add new ones in + Studio.</p>
         </div>
         <div class="controls">
-          <div id="skill-filters" class="filter-pills"></div>
+          <input id="project-search" class="search-input" type="search" placeholder="Search projects or stack..." aria-label="Search projects" />
+          <div id="project-filters" class="filter-pills"></div>
         </div>
       </div>
-      <div id="skills-grid" class="skills-grid"></div>
+
+      <div class="showcase-split">
+        <div id="projects-grid" class="projects-rail"></div>
+        <div id="project-stage" class="project-stage"></div>
+      </div>
     </section>
 
-    <!-- About -->
-    <section id="about" class="section">
+    <!-- Experience & About Split -->
+    <section id="experience" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">02 // Profile</div>
-          <h2>Engineering Intelligent Systems</h2>
+          <div class="section-kicker">02 // Experience &amp; Story</div>
+          <h2>Journey &amp; Engineering</h2>
         </div>
       </div>
-      <div class="about-grid">
-        <div class="bento-card hud-panel">
+
+      <div class="journey-split">
+        <div id="exp-container"></div>
+
+        <div id="about" class="bento-card about-panel">
+          <span class="meta-label">About Me</span>
           <p class="bento-lead" id="about-bio"></p>
           <div class="motto-box" id="about-motto"></div>
-        </div>
-        <div class="bento-card hud-panel">
           <div class="meta-grid">
             <div class="meta-item">
               <span class="meta-label">Location</span>
@@ -161,38 +162,26 @@
       </div>
     </section>
 
-    <!-- Experience -->
-    <section id="experience" class="section">
+    <!-- Interactive Capabilities Matrix -->
+    <section id="skills" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">03 // Experience</div>
-          <h2>Industry &amp; Internship</h2>
-        </div>
-      </div>
-      <div id="exp-container"></div>
-    </section>
-
-    <!-- Projects -->
-    <section id="projects" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">04 // Work</div>
-          <h2>Featured Projects</h2>
-          <p class="section-sub">Click any card to inspect, or click "+ Add / Manage" to add new projects.</p>
+          <div class="section-kicker">03 // Capabilities</div>
+          <h2>Tech Stack Matrix</h2>
+          <p class="section-sub">Filter core competencies across Agentic AI, Backend Engineering, and Automation.</p>
         </div>
         <div class="controls">
-          <input id="project-search" class="search-input" type="search" placeholder="Search projects or stack..." aria-label="Search projects" />
-          <div id="project-filters" class="filter-pills"></div>
+          <div id="skill-filters" class="filter-pills"></div>
         </div>
       </div>
-      <div id="projects-grid" class="grid"></div>
+      <div id="skills-grid" class="skills-grid"></div>
     </section>
 
     <!-- Certifications -->
     <section id="certifications" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">05 // Credentials</div>
+          <div class="section-kicker">04 // Credentials</div>
           <h2>Certifications</h2>
           <p class="section-sub">Verified training, academic credits, and technical credentials.</p>
         </div>
@@ -204,65 +193,52 @@
       <div id="certs-grid" class="grid"></div>
     </section>
 
-    <!-- Contact -->
+    <!-- Contact Concierge -->
     <section id="contact" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">06 // Comms</div>
-          <h2>Let’s Build Something Great</h2>
+      <div class="contact-concierge">
+        <div class="concierge-lead">
+          <div class="section-kicker">05 // Contact</div>
+          <h2>Let’s Build Something Extraordinary</h2>
           <p class="section-sub">Open to AI Engineering, Backend, and Full-Stack opportunities.</p>
+          <div class="concierge-cta">
+            <a id="contact-email-card" class="btn" href="mailto:ndineshreddy1428@gmail.com">Send Direct Email ↗</a>
+            <button id="copy-email-btn" class="btn btn-ghost">📋 Copy Email</button>
+          </div>
         </div>
-        <button id="copy-email-btn" class="btn btn-ghost">📋 Copy Email</button>
-      </div>
-      <div class="contact-grid">
-        <a id="contact-email-card" class="contact-card" href="mailto:ndineshreddy1428@gmail.com">
-          <span class="meta-label">Email</span>
-          <strong id="contact-email-val">ndineshreddy1428@gmail.com</strong>
-        </a>
-        <a id="contact-linkedin-card" class="contact-card" href="#" target="_blank" rel="noopener">
-          <span class="meta-label">LinkedIn</span>
-          <strong>Nuthanakalva Dinesh Reddy ↗</strong>
-        </a>
-        <a id="contact-github-card" class="contact-card" href="#" target="_blank" rel="noopener">
-          <span class="meta-label">GitHub</span>
-          <strong id="contact-github-val">@Dineshreddy142 ↗</strong>
-        </a>
-        <div class="contact-card">
-          <span class="meta-label">Location</span>
-          <strong id="contact-location-val">Chennai, India</strong>
+
+        <div class="concierge-links">
+          <div class="contact-card">
+            <span class="meta-label">Email</span>
+            <strong id="contact-email-val">ndineshreddy1428@gmail.com</strong>
+          </div>
+          <a id="contact-linkedin-card" class="contact-card" href="#" target="_blank" rel="noopener">
+            <span class="meta-label">LinkedIn</span>
+            <strong>Nuthanakalva Dinesh Reddy ↗</strong>
+          </a>
+          <a id="contact-github-card" class="contact-card" href="#" target="_blank" rel="noopener">
+            <span class="meta-label">GitHub</span>
+            <strong id="contact-github-val">@Dineshreddy142 ↗</strong>
+          </a>
+          <div class="contact-card">
+            <span class="meta-label">Location</span>
+            <strong id="contact-location-val">Chennai, India</strong>
+          </div>
         </div>
       </div>
     </section>
 
     <footer class="footer">
       <span>© 2026 Dinesh Reddy Nuthanakalva</span>
-      <span>Built with Three.js · Futuristic 3D HUD Portfolio</span>
+      <span>Obsidian &amp; Gold 3D Portfolio</span>
     </footer>
   </main>
 
-  <!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
-  <div id="cmd-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
-    <div class="modal cmd-modal">
-      <div class="cmd-search-row">
-        <span class="cmd-prompt">&gt;_</span>
-        <input id="cmd-input" class="cmd-input" type="text" placeholder="Type a command, section, or 3D mode..." autocomplete="off" />
-        <button id="close-cmd" class="btn btn-ghost btn-sm">ESC</button>
-      </div>
-      <div id="cmd-list" class="cmd-list" role="listbox"></div>
-      <div class="cmd-footer">
-        <span>↑↓ Navigate</span>
-        <span>↵ Execute</span>
-        <span>ESC Close</span>
-      </div>
-    </div>
-  </div>
-
   <!-- Project Detail Modal -->
-  <div id="project-modal" class="backdrop" role="dialog" aria-modal="true" aria-label="Project Details">
+  <div id="project-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="card-top">
         <span id="modal-cat" class="card-cat"></span>
-        <button id="close-modal" class="btn btn-ghost btn-sm">✕</button>
+        <button id="close-modal" class="btn btn-ghost btn-sm" aria-label="Close modal">✕</button>
       </div>
       <h2 id="modal-title"></h2>
       <p id="modal-desc" style="color:var(--muted);"></p>
@@ -279,15 +255,26 @@
     <div class="modal video-modal">
       <div class="card-top">
         <span class="card-cat">Intro Video</span>
-        <button id="close-video" class="btn btn-ghost btn-sm">✕</button>
+        <button id="close-video" class="btn btn-ghost btn-sm" aria-label="Close video">✕</button>
       </div>
       <video id="intro-video-player" controls playsinline></video>
     </div>
   </div>
 
+  <!-- Command Palette Modal -->
+  <div id="cmd-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal cmd-modal">
+      <div class="cmd-head">
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="Type a command, section, or 3D mode..." autocomplete="off" />
+        <button id="close-cmd" class="btn btn-ghost btn-sm" aria-label="Close Command Palette">Esc</button>
+      </div>
+      <div id="cmd-list" class="cmd-list" role="listbox"></div>
+    </div>
+  </div>
+
   <!-- Portfolio Studio Drawer -->
-  <div id="studio-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Portfolio Studio">
-    <aside class="drawer">
+  <div id="studio-drawer" class="drawer-backdrop">
+    <aside class="drawer" aria-label="Portfolio Studio">
       <div class="drawer-header">
         <h3>Portfolio Studio</h3>
         <button id="close-studio" class="btn btn-ghost btn-sm">Done</button>
@@ -323,11 +310,11 @@
         <label>Icon Emoji <input name="icon" placeholder="🏆" /></label>
         <label>Badge Accent Color
           <select name="accent">
+            <option value="#e2b76d">Champagne Gold</option>
+            <option value="#f6dca4">Warm Ivory</option>
             <option value="#6366f1">Indigo</option>
             <option value="#22d3ee">Cyan</option>
-            <option value="#f59e0b">Amber</option>
             <option value="#10b981">Emerald</option>
-            <option value="#ec4899">Pink</option>
           </select>
         </label>
         <button type="submit" class="btn">Add Certification</button>
@@ -340,7 +327,7 @@
     </aside>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast"></div>
 
   <script type="importmap">
     {

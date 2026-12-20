@@ -29,6 +29,7 @@ let projectSearch = "";
 let certFilter = "All";
 let certSearch = "";
 let skillFilter = "All";
+let selectedProjectId = state.projects[0]?.id || null;
 let editMode = false;
 let sceneMode = "core";
 
@@ -345,38 +346,72 @@ function renderProjects() {
   });
 
   const grid = document.getElementById("projects-grid");
+  const stage = document.getElementById("project-stage");
   if (!filtered.length) {
     grid.innerHTML = `<p style="color:var(--muted)">No matching projects found.</p>`;
+    stage.innerHTML = `<p style="color:var(--muted)">Select or add a project to preview it here.</p>`;
     return;
+  }
+
+  if (!filtered.some((p) => p.id === selectedProjectId)) {
+    selectedProjectId = filtered[0].id;
   }
 
   grid.innerHTML = filtered
     .map(
       (p) => `
-      <article class="card" data-project-id="${escapeHtml(p.id)}">
-        <div class="card-top">
-          <span class="card-cat">${escapeHtml(p.category)}</span>
-          <span>${escapeHtml(p.year)}</span>
+      <div class="rail-item ${p.id === selectedProjectId ? "active" : ""}" data-project-id="${escapeHtml(p.id)}" role="button" tabindex="0">
+        <div class="rail-left">
+          <span class="rail-icon">${escapeHtml(p.icon || "🚀")}</span>
+          <div>
+            <div class="rail-title">${escapeHtml(p.title)}</div>
+            <div class="rail-meta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
+          </div>
         </div>
-        <div class="card-title-row">
-          <span class="card-icon">${escapeHtml(p.icon || "🚀")}</span>
-          <h3>${escapeHtml(p.title)}</h3>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : `<span style="color:var(--accent)">→</span>`}
         </div>
-        <p>${escapeHtml(p.description)}</p>
-        <div class="tags">${p.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
-        <div class="card-footer">
-          <span>Inspect Project ↗</span>
-          ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : ""}
-        </div>
-      </article>`
+      </div>`
     )
     .join("");
 
-  grid.querySelectorAll(".card").forEach((card) => {
-    attachTilt(card, 14);
-    card.addEventListener("click", () => {
+  const activeProj = filtered.find((p) => p.id === selectedProjectId) || filtered[0];
+  stage.innerHTML = `
+    <div class="stage-header">
+      <span class="card-cat">${escapeHtml(activeProj.category)} · ${escapeHtml(activeProj.year)}</span>
+      <span class="rail-meta">PROJECT_${escapeHtml(activeProj.num || "01")}</span>
+    </div>
+    <div class="card-title-row">
+      <span class="card-icon" style="font-size:2rem;">${escapeHtml(activeProj.icon || "🚀")}</span>
+      <h3 class="stage-title">${escapeHtml(activeProj.title)}</h3>
+    </div>
+    <p class="stage-desc">${escapeHtml(activeProj.description)}</p>
+    <div class="tags">${activeProj.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+    <div class="stage-actions">
+      <a class="btn btn-sm" href="${safeUrl(activeProj.liveUrl)}" target="_blank" rel="noopener">Live / Preview ↗</a>
+      <a class="btn btn-ghost btn-sm" href="${safeUrl(activeProj.repoUrl)}" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      <button class="btn btn-ghost btn-sm" id="stage-expand-btn">Full View</button>
+    </div>
+  `;
+
+  attachTilt(stage, 8);
+  document.getElementById("stage-expand-btn").addEventListener("click", () => {
+    hudAudio.click();
+    openProjectModal(activeProj.id);
+  });
+
+  grid.querySelectorAll(".rail-item").forEach((item) => {
+    const select = () => {
+      selectedProjectId = item.dataset.projectId;
       hudAudio.click();
-      openProjectModal(card.dataset.projectId);
+      renderProjects();
+    };
+    item.addEventListener("click", select);
+    item.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        select();
+      }
     });
   });
 
@@ -735,8 +770,30 @@ document.getElementById("cert-search").addEventListener("input", (e) => {
   renderCertifications();
 });
 
+function initDockScrollSpy() {
+  const links = document.querySelectorAll(".dock-link");
+  const sections = [...links]
+    .map((l) => document.getElementById(l.dataset.section))
+    .filter(Boolean);
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          links.forEach((l) => l.classList.toggle("active", l.dataset.section === id));
+        }
+      });
+    },
+    { threshold: 0.35 }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+}
+
 initSceneControls();
 initCursorAndScroll();
+initDockScrollSpy();
 renderStaticSections();
 initRoleTyping();
 renderProjects();
