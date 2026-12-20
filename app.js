@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { init3DScene } from "./scene3d.js";
 import {
   PROFILE,
   SKILLS,
@@ -28,11 +28,28 @@ let projectFilter = "All";
 let projectSearch = "";
 let certFilter = "All";
 let certSearch = "";
+let skillFilter = "All";
 let editMode = false;
-let sceneMode = "core"; // 'core' | 'grid' | 'warp'
+let sceneMode = "core";
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeUrl(url) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed || trimmed === "#") return "#";
+  if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+  return "#";
 }
 
 function showToast(msg) {
@@ -43,155 +60,88 @@ function showToast(msg) {
 }
 
 /* ============================================================
-   1. THREE.JS MULTI-MODE 3D ENGINE
+   1. WEB AUDIO API SCI-FI HUD SOUND ENGINE (MUTED BY DEFAULT)
 ============================================================ */
-function init3DScene() {
-  const canvas = document.getElementById("bg-canvas");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hudAudio = (() => {
+  let enabled = false;
+  let ctx = null;
 
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x05060b, 0.032);
-
-  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
-  camera.position.set(0, 0.2, 7.2);
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-  const keyLight = new THREE.PointLight(0x6366f1, 45);
-  keyLight.position.set(5, 4, 5);
-  scene.add(keyLight);
-
-  const rimLight = new THREE.PointLight(0x22d3ee, 30);
-  rimLight.position.set(-5, -4, 3);
-  scene.add(rimLight);
-
-  // Mode 1: Neural Core Group
-  const coreGroup = new THREE.Group();
-  const innerCore = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(1.1, 0.32, 140, 24),
-    new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.82, roughness: 0.16 })
-  );
-  const cage = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(2.15, 1),
-    new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.22 })
-  );
-  const ringGeo = new THREE.TorusGeometry(2.75, 0.015, 16, 120);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35 });
-  const ring1 = new THREE.Mesh(ringGeo, ringMat);
-  ring1.rotation.x = Math.PI / 3;
-  const ring2 = new THREE.Mesh(ringGeo, ringMat);
-  ring2.rotation.y = Math.PI / 3;
-
-  coreGroup.add(innerCore, cage, ring1, ring2);
-  coreGroup.position.x = window.innerWidth > 900 ? 1.9 : 0;
-  scene.add(coreGroup);
-
-  // Mode 2: Cyber Terrain Grid
-  const gridGeo = new THREE.PlaneGeometry(46, 46, 52, 52);
-  gridGeo.rotateX(-Math.PI / 2);
-  const gridPos = gridGeo.attributes.position;
-  const gridBaseY = Array.from({ length: gridPos.count }, (_, i) => gridPos.getY(i));
-  const terrain = new THREE.Mesh(
-    gridGeo,
-    new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.35 })
-  );
-  terrain.position.y = -2.2;
-  terrain.visible = false;
-  scene.add(terrain);
-
-  // Starfield / Warp Particles (used across all modes)
-  const starCount = 900;
-  const starPositions = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    starPositions[i * 3] = (Math.random() - 0.5) * 30;
-    starPositions[i * 3 + 1] = (Math.random() - 0.5) * 22;
-    starPositions[i * 3 + 2] = (Math.random() - 0.5) * 35;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-  const stars = new THREE.Points(
-    starGeo,
-    new THREE.PointsMaterial({ color: 0xa5b4fc, size: 0.045, transparent: true, opacity: 0.78 })
-  );
-  scene.add(stars);
-
-  let mx = 0, my = 0, pulse = 0;
-  window.addEventListener("mousemove", (e) => {
-    mx = (e.clientX / window.innerWidth - 0.5) * 2;
-    my = (e.clientY / window.innerHeight - 0.5) * 2;
-  });
-
-  window.addEventListener("click", (e) => {
-    if (e.target === canvas || e.target.closest(".hero")) pulse = 0.25;
-  });
-
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    coreGroup.position.x = window.innerWidth > 900 ? 1.9 : 0;
-  });
-
-  // Scene mode switcher
-  document.querySelectorAll(".scene-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".scene-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      sceneMode = btn.dataset.mode;
-      coreGroup.visible = sceneMode === "core";
-      terrain.visible = sceneMode === "grid";
-    });
-  });
-
-  const clock = new THREE.Clock();
-  function animate() {
-    requestAnimationFrame(animate);
-    const t = reducedMotion ? 0 : clock.getElapsedTime();
-    const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
-    const scrollRatio = window.scrollY / maxScroll;
-
-    pulse *= 0.92;
-    const s = 1 + pulse;
-    coreGroup.scale.set(s, s, s);
-
-    if (sceneMode === "core") {
-      innerCore.rotation.x = t * 0.22 + scrollRatio * Math.PI * 1.2;
-      innerCore.rotation.y = t * 0.34 + scrollRatio * Math.PI * 1.6;
-      cage.rotation.y = -t * 0.14;
-      ring1.rotation.z = t * 0.25;
-      ring2.rotation.x = -t * 0.2;
-      coreGroup.position.y = Math.sin(t * 0.8) * 0.15;
-    } else if (sceneMode === "grid") {
-      for (let i = 0; i < gridPos.count; i++) {
-        const x = gridPos.getX(i);
-        const z = gridPos.getZ(i);
-        gridPos.setY(i, gridBaseY[i] + Math.sin(x * 0.35 + t * 1.4) * 0.45 + Math.cos(z * 0.35 + t) * 0.45);
-      }
-      gridPos.needsUpdate = true;
-    } else if (sceneMode === "warp") {
-      const posArr = starGeo.attributes.position.array;
-      for (let i = 0; i < starCount; i++) {
-        posArr[i * 3 + 2] += 0.18;
-        if (posArr[i * 3 + 2] > 14) posArr[i * 3 + 2] = -20;
-      }
-      starGeo.attributes.position.needsUpdate = true;
+  function ensureCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
     }
-
-    camera.position.x += (mx * 0.6 - camera.position.x) * 0.05;
-    camera.position.y += (-my * 0.4 + 0.2 - camera.position.y) * 0.05;
-    camera.lookAt(0, 0, sceneMode === "grid" ? -3 : 0);
-
-    stars.rotation.y = t * 0.025;
-    renderer.render(scene, camera);
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
   }
-  animate();
+
+  function playTone(freq = 540, duration = 0.055, type = "sine", gainVal = 0.03) {
+    if (!enabled) return;
+    ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + duration);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function toggle() {
+    enabled = !enabled;
+    const btn = document.getElementById("sound-toggle");
+    const icon = document.getElementById("sound-icon");
+    btn.setAttribute("aria-pressed", String(enabled));
+    btn.title = enabled ? "Mute HUD Audio" : "Toggle HUD Audio (Muted)";
+    icon.textContent = enabled ? "🔊" : "🔇";
+    if (enabled) playTone(660, 0.08, "triangle", 0.04);
+    showToast(enabled ? "HUD Audio Enabled" : "HUD Audio Muted");
+  }
+
+  return {
+    toggle,
+    click: () => playTone(580, 0.045, "sine", 0.025),
+    mode: () => playTone(440, 0.09, "triangle", 0.035),
+  };
+})();
+
+/* ============================================================
+   2. THREE.JS SCENE INTERFACE (scene3d.js)
+============================================================ */
+const sceneApi = init3DScene(document.getElementById("bg-canvas"));
+
+function setSceneMode(mode) {
+  sceneMode = mode;
+  document.querySelectorAll(".scene-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  const label = document.getElementById("hud-mode-label");
+  if (label) label.textContent = `SYS // ${mode.toUpperCase()}`;
+  sceneApi?.setMode?.(mode);
+  hudAudio.mode();
+}
+
+function initSceneControls() {
+  document.querySelectorAll(".scene-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setSceneMode(btn.dataset.mode));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, .card, .skill-node")) {
+      sceneApi?.triggerPulse?.();
+    }
+  });
+
+  document.getElementById("sound-toggle").addEventListener("click", () => hudAudio.toggle());
 }
 
 /* ============================================================
-   2. UI INTERACTIONS: CURSOR GLOW, SCROLL BAR, TYPING, TILT
+   3. UI INTERACTIONS: CURSOR GLOW, SCROLL BAR, TYPING, TILT
 ============================================================ */
 function initCursorAndScroll() {
   const glow = document.getElementById("cursor-glow");
@@ -212,7 +162,9 @@ function initCursorAndScroll() {
 function initRoleTyping() {
   const target = document.getElementById("role-typing");
   const roles = PROFILE.roles;
-  let rIdx = 0, cIdx = 0, deleting = false;
+  let rIdx = 0;
+  let cIdx = 0;
+  let deleting = false;
 
   function tick() {
     const current = roles[rIdx];
@@ -247,23 +199,81 @@ function attachTilt(el, strength = 14) {
 }
 
 /* ============================================================
-   3. RENDER PROFILE, SKILLS, ABOUT, EXPERIENCE, PROJECTS, CERTS
+   4. SKILLS MATRIX & STATIC SECTIONS
 ============================================================ */
+const SKILL_CATEGORY_MAP = {
+  "Agentic AI": "AI & Agents",
+  "Google Gemini": "AI & Agents",
+  "NLP": "AI & Agents",
+  "Java": "Backend",
+  "Spring Boot": "Backend",
+  "SQL": "Backend",
+  "Maven": "Backend",
+  "JDBC": "Backend",
+  "JavaScript": "Backend",
+  "n8n": "Automation & APIs",
+  "Telegram Bot API": "Automation & APIs",
+  "REST APIs": "Automation & APIs",
+  "Google Sheets": "Automation & APIs",
+  "Workflow Automation": "Automation & APIs",
+};
+
+function renderSkillsMatrix() {
+  const categories = ["All", "AI & Agents", "Backend", "Automation & APIs"];
+  const filtersEl = document.getElementById("skill-filters");
+  filtersEl.innerHTML = categories
+    .map((cat) => `<button class="pill ${cat === skillFilter ? "active" : ""}" data-skill-cat="${cat}">${cat}</button>`)
+    .join("");
+
+  filtersEl.querySelectorAll(".pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      skillFilter = btn.dataset.skillCat;
+      hudAudio.click();
+      renderSkillsMatrix();
+    });
+  });
+
+  const filtered = SKILLS.filter((skill) => {
+    const cat = SKILL_CATEGORY_MAP[skill] || "Core Stack";
+    return skillFilter === "All" || cat === skillFilter;
+  });
+
+  const grid = document.getElementById("skills-grid");
+  grid.innerHTML = filtered
+    .map((skill) => {
+      const cat = SKILL_CATEGORY_MAP[skill] || "Core Stack";
+      return `
+        <div class="skill-node">
+          <span class="skill-node-cat">${cat}</span>
+          <span class="skill-node-name">${skill}</span>
+        </div>`;
+    })
+    .join("");
+
+  grid.querySelectorAll(".skill-node").forEach((node) => attachTilt(node, 12));
+}
+
 function renderStaticSections() {
   document.getElementById("nav-brand").textContent = PROFILE.brand;
+  document.getElementById("nav-hire-btn").href = `mailto:${PROFILE.email}`;
   document.getElementById("availability-text").textContent = PROFILE.availability;
   document.getElementById("hero-name").textContent = PROFILE.shortName;
   document.getElementById("hero-desc").textContent = PROFILE.bio;
   document.getElementById("hero-photo").src = PROFILE.photo;
   document.getElementById("hero-photo").alt = PROFILE.name;
+  document.getElementById("hero-tel-spec").textContent = PROFILE.specialization;
+  document.getElementById("hero-tel-loc").textContent = PROFILE.location;
+  document.getElementById("hero-card-name").textContent = PROFILE.shortName;
+  document.getElementById("hero-card-loc").textContent = PROFILE.location;
+  document.getElementById("hero-card-edu").textContent = PROFILE.education;
 
-  const photoCard = document.getElementById("hero-photo-card");
-  attachTilt(photoCard, 16);
+  attachTilt(document.getElementById("hero-photo-card"), 16);
 
   // Skills Marquee (duplicated for seamless loop)
   const marquee = document.getElementById("marquee-track");
-  const chips = [...SKILLS, ...SKILLS].map((s) => `<span class="skill-chip">${s}</span>`).join("");
-  marquee.innerHTML = chips;
+  marquee.innerHTML = [...SKILLS, ...SKILLS].map((s) => `<span class="skill-chip">${s}</span>`).join("");
+
+  renderSkillsMatrix();
 
   // About
   document.getElementById("about-bio").textContent = PROFILE.bio;
@@ -300,9 +310,14 @@ function renderStaticSections() {
   document.getElementById("contact-email-val").textContent = PROFILE.email;
   document.getElementById("contact-linkedin-card").href = PROFILE.linkedin;
   document.getElementById("contact-github-card").href = PROFILE.github;
+  const ghHandle = PROFILE.github.replace(/\/+$/, "").split("/").pop() || "github";
+  document.getElementById("contact-github-val").textContent = `@${ghHandle} ↗`;
   document.getElementById("contact-location-val").textContent = PROFILE.location;
 }
 
+/* ============================================================
+   5. PROJECTS & CERTIFICATIONS
+============================================================ */
 function renderProjects() {
   const categories = ["All", ...new Set(state.projects.map((p) => p.category))];
   const pillsEl = document.getElementById("project-filters");
@@ -313,6 +328,7 @@ function renderProjects() {
   pillsEl.querySelectorAll(".pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       projectFilter = btn.dataset.cat;
+      hudAudio.click();
       renderProjects();
     });
   });
@@ -337,20 +353,20 @@ function renderProjects() {
   grid.innerHTML = filtered
     .map(
       (p) => `
-      <article class="card" data-project-id="${p.id}">
+      <article class="card" data-project-id="${escapeHtml(p.id)}">
         <div class="card-top">
-          <span class="card-cat">${p.category}</span>
-          <span>${p.year}</span>
+          <span class="card-cat">${escapeHtml(p.category)}</span>
+          <span>${escapeHtml(p.year)}</span>
         </div>
         <div class="card-title-row">
-          <span class="card-icon">${p.icon || "🚀"}</span>
-          <h3>${p.title}</h3>
+          <span class="card-icon">${escapeHtml(p.icon || "🚀")}</span>
+          <h3>${escapeHtml(p.title)}</h3>
         </div>
-        <p>${p.description}</p>
-        <div class="tags">${p.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+        <p>${escapeHtml(p.description)}</p>
+        <div class="tags">${p.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
         <div class="card-footer">
           <span>Inspect Project ↗</span>
-          ${editMode ? `<button class="delete-btn" data-del-proj="${p.id}">Delete</button>` : ""}
+          ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : ""}
         </div>
       </article>`
     )
@@ -358,7 +374,10 @@ function renderProjects() {
 
   grid.querySelectorAll(".card").forEach((card) => {
     attachTilt(card, 14);
-    card.addEventListener("click", () => openProjectModal(card.dataset.projectId));
+    card.addEventListener("click", () => {
+      hudAudio.click();
+      openProjectModal(card.dataset.projectId);
+    });
   });
 
   grid.querySelectorAll("[data-del-proj]").forEach((btn) => {
@@ -382,6 +401,7 @@ function renderCertifications() {
   pillsEl.querySelectorAll(".pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       certFilter = btn.dataset.cat;
+      hudAudio.click();
       renderCertifications();
     });
   });
@@ -407,19 +427,19 @@ function renderCertifications() {
     .map(
       (c) => `
       <article class="card">
-        <div class="cert-accent-bar" style="background:${c.accent || "#6366f1"}"></div>
+        <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#6366f1")}"></div>
         <div class="card-top">
-          <span class="card-cat">${c.category}</span>
-          <span>${c.date}</span>
+          <span class="card-cat">${escapeHtml(c.category)}</span>
+          <span>${escapeHtml(c.date)}</span>
         </div>
         <div class="card-title-row">
-          <span class="card-icon">${c.icon || "🏆"}</span>
-          <h3>${c.title}</h3>
+          <span class="card-icon">${escapeHtml(c.icon || "🏆")}</span>
+          <h3>${escapeHtml(c.title)}</h3>
         </div>
-        <p>${c.issuer}${c.credentialId ? ` · ID: ${c.credentialId}` : ""}</p>
+        <p>${escapeHtml(c.issuer)}${c.credentialId ? ` · ID: ${escapeHtml(c.credentialId)}` : ""}</p>
         <div class="card-footer">
-          <a href="${c.credentialUrl || "#"}" target="_blank" rel="noopener" style="color:var(--accent-2);text-decoration:none;">Verify Credential ↗</a>
-          ${editMode ? `<button class="delete-btn" data-del-cert="${c.id}">Delete</button>` : ""}
+          <a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:var(--accent-2);text-decoration:none;">Verify Credential ↗</a>
+          ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}">Delete</button>` : ""}
         </div>
       </article>`
     )
@@ -439,7 +459,115 @@ function renderCertifications() {
 }
 
 /* ============================================================
-   4. MODALS & PORTFOLIO STUDIO DRAWER
+   6. COMMAND PALETTE (Ctrl+K / Cmd+K)
+============================================================ */
+function initCommandPalette({ openIntroVideo, openStudio, copyEmail }) {
+  const backdrop = document.getElementById("cmd-backdrop");
+  const input = document.getElementById("cmd-input");
+  const list = document.getElementById("cmd-list");
+  let activeIdx = 0;
+  let filtered = [];
+
+  const commands = [
+    { label: "Jump to Hero", tag: "Section", run: () => document.getElementById("hero").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Skills Matrix", tag: "Section", run: () => document.getElementById("skills").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to About", tag: "Section", run: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Experience", tag: "Section", run: () => document.getElementById("experience").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Projects", tag: "Section", run: () => document.getElementById("projects").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Certifications", tag: "Section", run: () => document.getElementById("certifications").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Contact", tag: "Section", run: () => document.getElementById("contact").scrollIntoView({ behavior: "smooth" }) },
+    { label: "3D Mode: Core (Neural Core)", tag: "3D Engine", run: () => setSceneMode("core") },
+    { label: "3D Mode: Grid (Cyber Terrain)", tag: "3D Engine", run: () => setSceneMode("grid") },
+    { label: "3D Mode: Warp (Hyperspace)", tag: "3D Engine", run: () => setSceneMode("warp") },
+    { label: "3D Mode: Matrix (Data Cubes)", tag: "3D Engine", run: () => setSceneMode("matrix") },
+    { label: "Watch Intro Video", tag: "Media", run: openIntroVideo },
+    { label: "Open Portfolio Studio (+ Add / Manage)", tag: "Studio", run: openStudio },
+    { label: "Copy Email Address", tag: "Action", run: copyEmail },
+    { label: "Toggle HUD Audio", tag: "Audio", run: () => hudAudio.toggle() },
+  ];
+
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    filtered = commands.filter((c) => !q || c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+    if (activeIdx >= filtered.length) activeIdx = 0;
+
+    list.innerHTML = filtered.length
+      ? filtered
+          .map(
+            (c, i) => `
+          <button class="cmd-item ${i === activeIdx ? "active" : ""}" data-cmd-idx="${i}" role="option" aria-selected="${i === activeIdx}">
+            <span>${c.label}</span>
+            <span class="cmd-item-tag">${c.tag}</span>
+          </button>`
+          )
+          .join("")
+      : `<div style="padding:0.85rem;color:var(--muted);font-size:0.88rem;">No matching commands.</div>`;
+
+    list.querySelectorAll(".cmd-item").forEach((item) => {
+      item.addEventListener("click", () => execute(Number(item.dataset.cmdIdx)));
+    });
+  }
+
+  function execute(idx) {
+    const cmd = filtered[idx];
+    if (!cmd) return;
+    close();
+    hudAudio.click();
+    sceneApi?.triggerPulse?.();
+    cmd.run();
+  }
+
+  function open() {
+    backdrop.classList.add("open");
+    input.value = "";
+    activeIdx = 0;
+    render();
+    setTimeout(() => input.focus(), 20);
+  }
+
+  function close() {
+    backdrop.classList.remove("open");
+  }
+
+  document.getElementById("open-cmd").addEventListener("click", open);
+  document.getElementById("close-cmd").addEventListener("click", close);
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) close();
+  });
+  input.addEventListener("input", () => {
+    activeIdx = 0;
+    render();
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (filtered.length) activeIdx = (activeIdx + 1) % filtered.length;
+      render();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filtered.length) activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+      render();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      execute(activeIdx);
+    } else if (e.key === "Escape") {
+      close();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      backdrop.classList.contains("open") ? close() : open();
+    }
+  });
+
+  return { close };
+}
+
+/* ============================================================
+   7. MODALS & PORTFOLIO STUDIO DRAWER
 ============================================================ */
 function openProjectModal(id) {
   const proj = state.projects.find((p) => p.id === id);
@@ -454,54 +582,57 @@ function openProjectModal(id) {
 }
 
 function initModalsAndStudio() {
-  // Project Modal
   const projModal = document.getElementById("project-modal");
   document.getElementById("close-modal").addEventListener("click", () => projModal.classList.remove("open"));
   projModal.addEventListener("click", (e) => {
     if (e.target === projModal) projModal.classList.remove("open");
   });
 
-  // Intro Video Modal
   const videoModal = document.getElementById("video-modal");
   const introVideo = document.getElementById("intro-video-player");
-  document.getElementById("open-intro-video").addEventListener("click", () => {
+  const openIntroVideo = () => {
     introVideo.src = PROFILE.introVideo;
     videoModal.classList.add("open");
     introVideo.play().catch(() => {});
-  });
+  };
   const closeVideo = () => {
     introVideo.pause();
     videoModal.classList.remove("open");
   };
+  document.getElementById("open-intro-video").addEventListener("click", openIntroVideo);
   document.getElementById("close-video").addEventListener("click", closeVideo);
   videoModal.addEventListener("click", (e) => {
     if (e.target === videoModal) closeVideo();
   });
 
-  // Copy Email
-  document.getElementById("copy-email-btn").addEventListener("click", () => {
+  const copyEmail = () => {
     navigator.clipboard.writeText(PROFILE.email).then(() => showToast("Email copied to clipboard!"));
-  });
+  };
+  document.getElementById("copy-email-btn").addEventListener("click", copyEmail);
 
-  // Studio Drawer
   const drawer = document.getElementById("studio-drawer");
   const tabProj = document.getElementById("tab-proj");
   const tabCert = document.getElementById("tab-cert");
   const formProj = document.getElementById("form-project");
   const formCert = document.getElementById("form-cert");
 
-  document.getElementById("open-studio").addEventListener("click", () => {
+  const openStudio = () => {
     editMode = true;
     renderProjects();
     renderCertifications();
     drawer.classList.add("open");
-  });
-
-  document.getElementById("close-studio").addEventListener("click", () => {
+  };
+  const closeStudio = () => {
     editMode = false;
     renderProjects();
     renderCertifications();
     drawer.classList.remove("open");
+  };
+
+  document.getElementById("open-studio").addEventListener("click", openStudio);
+  document.getElementById("close-studio").addEventListener("click", closeStudio);
+  drawer.addEventListener("click", (e) => {
+    if (e.target === drawer) closeStudio();
   });
 
   tabProj.addEventListener("click", () => {
@@ -581,6 +712,17 @@ function initModalsAndStudio() {
     renderCertifications();
     showToast("Reset to data.js defaults");
   });
+
+  const cmd = initCommandPalette({ openIntroVideo, openStudio, copyEmail });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      projModal.classList.remove("open");
+      closeVideo();
+      closeStudio();
+      cmd.close();
+    }
+  });
 }
 
 document.getElementById("project-search").addEventListener("input", (e) => {
@@ -593,7 +735,7 @@ document.getElementById("cert-search").addEventListener("input", (e) => {
   renderCertifications();
 });
 
-init3DScene();
+initSceneControls();
 initCursorAndScroll();
 renderStaticSections();
 initRoleTyping();

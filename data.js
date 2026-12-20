@@ -20,7 +20,7 @@ export const PROFILE = {
   specialization: "Agentic AI + Backend",
   availability: "Available for Opportunities",
   email: "ndineshreddy1428@gmail.com",
-  github: "https://github.com/dinesh-nuthanakalva",
+  github: "https://github.com/Dineshreddy142",
   linkedin: "https://www.linkedin.com/in/nuthanakalva-dinesh-reddy-a0b4",
   photo: "dinesh.png",
   introVideo: "intro.mp4",

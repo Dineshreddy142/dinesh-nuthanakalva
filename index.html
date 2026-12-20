@@ -5,47 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#05060b" />
   <meta name="description" content="Dinesh Reddy Nuthanakalva — Agentic AI Developer & Backend Engineer." />
-  <title>Dinesh Reddy — 3D Portfolio</title>
+  <title>Dinesh Reddy — 3D HUD Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress"></div>
   <div class="cursor-glow" id="cursor-glow"></div>
+  <div class="hud-grid-overlay" aria-hidden="true"></div>
   <canvas id="bg-canvas"></canvas>
 
-  <nav class="nav">
-    <a href="#hero" class="nav-brand" id="nav-brand">DR.</a>
+  <!-- Futuristic HUD Navbar -->
+  <nav class="nav" aria-label="Primary Navigation">
+    <div class="nav-left">
+      <a href="#hero" class="nav-brand" id="nav-brand">DR.</a>
+      <span class="hud-status-pill" id="hud-mode-pill" title="Active 3D Engine Mode">
+        <span class="hud-dot"></span>
+        <span id="hud-mode-label">SYS // CORE</span>
+      </span>
+    </div>
+
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#certifications">Certifications</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+
     <div class="nav-actions">
-      <div class="scene-switcher" title="Switch 3D Background Mode">
+      <div class="scene-switcher" role="group" aria-label="3D Background Mode">
         <button class="scene-btn active" data-mode="core">Core</button>
         <button class="scene-btn" data-mode="grid">Grid</button>
         <button class="scene-btn" data-mode="warp">Warp</button>
+        <button class="scene-btn" data-mode="matrix">Matrix</button>
       </div>
+      <button class="btn btn-ghost btn-sm cmd-trigger" id="open-cmd" title="Open Command Palette (Ctrl+K)" aria-label="Open Command Palette">
+        <span class="cmd-label-desktop">⌘K</span>
+        <span class="cmd-label-mobile">Menu</span>
+      </button>
+      <button class="btn btn-ghost btn-sm sound-btn" id="sound-toggle" aria-pressed="false" title="Toggle HUD Audio (Muted)" aria-label="Toggle HUD Audio">
+        <span id="sound-icon">🔇</span>
+      </button>
       <button class="btn btn-ghost btn-sm" id="open-studio">+ Add / Manage</button>
-      <a class="btn btn-sm" href="mailto:ndineshreddy1428@gmail.com">Hire Me ↗</a>
+      <a class="btn btn-sm" id="nav-hire-btn" href="mailto:ndineshreddy1428@gmail.com">Hire Me ↗</a>
     </div>
   </nav>
 
   <main class="content">
     <!-- Hero -->
     <section id="hero" class="section hero">
-      <div>
+      <div class="hero-copy">
         <div class="badge">
           <span class="badge-dot"></span>
           <span id="availability-text">Available for Opportunities</span>
         </div>
+        <div class="hud-kicker-line">
+          <span>NEURAL_HUD // v2.6</span>
+          <span>ID: DR-2026</span>
+        </div>
         <h1 class="hero-title" id="hero-name">DINESH REDDY</h1>
         <div class="hero-role-line">
+          <span class="role-prefix">&gt;_</span>
           <span id="role-typing"></span><span class="typing-cursor"></span>
         </div>
         <p class="hero-desc" id="hero-desc"></p>
@@ -54,43 +78,81 @@
           <button id="open-intro-video" class="btn btn-ghost">▶ Watch Intro</button>
           <a href="#contact" class="btn btn-ghost">Get in Touch</a>
         </div>
+        <div class="hero-telemetry">
+          <div class="telemetry-item">
+            <span class="telemetry-label">FOCUS</span>
+            <span class="telemetry-val" id="hero-tel-spec">Agentic AI + Backend</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">BASE</span>
+            <span class="telemetry-val" id="hero-tel-loc">Chennai, India</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">COMMAND</span>
+            <span class="telemetry-val">Press Ctrl+K</span>
+          </div>
+        </div>
       </div>
 
       <div class="hero-visual">
         <div class="hero-photo-card" id="hero-photo-card">
+          <span class="hud-bracket tl" aria-hidden="true"></span>
+          <span class="hud-bracket tr" aria-hidden="true"></span>
+          <span class="hud-bracket bl" aria-hidden="true"></span>
+          <span class="hud-bracket br" aria-hidden="true"></span>
+          <div class="hero-card-hud-top">
+            <span class="hud-tag-live">● BIOMETRIC_SYNC</span>
+            <span class="hud-coords">13.08°N 80.27°E</span>
+          </div>
           <div class="hero-photo-wrap">
             <img id="hero-photo" src="dinesh.png" alt="Dinesh Reddy" />
+            <div class="holo-scanline" aria-hidden="true"></div>
           </div>
           <div class="hero-photo-meta">
             <div>
-              <strong>Dinesh Reddy</strong>
-              <span>Chennai, India</span>
+              <strong id="hero-card-name">Dinesh Reddy</strong>
+              <span id="hero-card-loc">Chennai, India</span>
             </div>
-            <span class="tag">CSE · 2026</span>
+            <span class="tag hud-tag-accent" id="hero-card-edu">CSE · 2026</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Skills Marquee -->
-    <div class="marquee-wrap">
+    <div class="marquee-wrap" aria-label="Skills Ticker">
       <div class="marquee-track" id="marquee-track"></div>
     </div>
+
+    <!-- Interactive Skills Matrix -->
+    <section id="skills" class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01 // Capabilities</div>
+          <h2>Tech Stack &amp; Matrix</h2>
+          <p class="section-sub">Filter core competencies across Agentic AI, Backend Engineering, and Automation.</p>
+        </div>
+        <div class="controls">
+          <div id="skill-filters" class="filter-pills"></div>
+        </div>
+      </div>
+      <div id="skills-grid" class="skills-grid"></div>
+    </section>
 
     <!-- About -->
     <section id="about" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">About</div>
+          <div class="section-kicker">02 // Profile</div>
           <h2>Engineering Intelligent Systems</h2>
         </div>
       </div>
       <div class="about-grid">
-        <div class="bento-card">
+        <div class="bento-card hud-panel">
           <p class="bento-lead" id="about-bio"></p>
           <div class="motto-box" id="about-motto"></div>
         </div>
-        <div class="bento-card">
+        <div class="bento-card hud-panel">
           <div class="meta-grid">
             <div class="meta-item">
               <span class="meta-label">Location</span>
@@ -117,7 +179,7 @@
     <section id="experience" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">Experience</div>
+          <div class="section-kicker">03 // Experience</div>
           <h2>Industry &amp; Internship</h2>
         </div>
       </div>
@@ -128,12 +190,12 @@
     <section id="projects" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">Work</div>
+          <div class="section-kicker">04 // Work</div>
           <h2>Featured Projects</h2>
           <p class="section-sub">Click any card to inspect, or click "+ Add / Manage" to add new projects.</p>
         </div>
         <div class="controls">
-          <input id="project-search" class="search-input" type="search" placeholder="Search projects or stack..." />
+          <input id="project-search" class="search-input" type="search" placeholder="Search projects or stack..." aria-label="Search projects" />
           <div id="project-filters" class="filter-pills"></div>
         </div>
       </div>
@@ -144,12 +206,12 @@
     <section id="certifications" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">Credentials</div>
+          <div class="section-kicker">05 // Credentials</div>
           <h2>Certifications</h2>
           <p class="section-sub">Verified training, academic credits, and technical credentials.</p>
         </div>
         <div class="controls">
-          <input id="cert-search" class="search-input" type="search" placeholder="Search certifications..." />
+          <input id="cert-search" class="search-input" type="search" placeholder="Search certifications..." aria-label="Search certifications" />
           <div id="cert-filters" class="filter-pills"></div>
         </div>
       </div>
@@ -160,7 +222,7 @@
     <section id="contact" class="section">
       <div class="section-head">
         <div>
-          <div class="section-kicker">Contact</div>
+          <div class="section-kicker">06 // Comms</div>
           <h2>Let’s Build Something Great</h2>
           <p class="section-sub">Open to AI Engineering, Backend, and Full-Stack opportunities.</p>
         </div>
@@ -177,7 +239,7 @@
         </a>
         <a id="contact-github-card" class="contact-card" href="#" target="_blank" rel="noopener">
           <span class="meta-label">GitHub</span>
-          <strong>@dinesh-nuthanakalva ↗</strong>
+          <strong id="contact-github-val">@Dineshreddy142 ↗</strong>
         </a>
         <div class="contact-card">
           <span class="meta-label">Location</span>
@@ -188,12 +250,29 @@
 
     <footer class="footer">
       <span>© 2026 Dinesh Reddy Nuthanakalva</span>
-      <span>Built with Three.js · Interactive 3D Portfolio</span>
+      <span>Built with Three.js · Futuristic 3D HUD Portfolio</span>
     </footer>
   </main>
 
+  <!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
+  <div id="cmd-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal cmd-modal">
+      <div class="cmd-search-row">
+        <span class="cmd-prompt">&gt;_</span>
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="Type a command, section, or 3D mode..." autocomplete="off" />
+        <button id="close-cmd" class="btn btn-ghost btn-sm">ESC</button>
+      </div>
+      <div id="cmd-list" class="cmd-list" role="listbox"></div>
+      <div class="cmd-footer">
+        <span>↑↓ Navigate</span>
+        <span>↵ Execute</span>
+        <span>ESC Close</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Project Detail Modal -->
-  <div id="project-modal" class="backdrop">
+  <div id="project-modal" class="backdrop" role="dialog" aria-modal="true" aria-label="Project Details">
     <div class="modal">
       <div class="card-top">
         <span id="modal-cat" class="card-cat"></span>
@@ -210,7 +289,7 @@
   </div>
 
   <!-- Intro Video Modal -->
-  <div id="video-modal" class="backdrop">
+  <div id="video-modal" class="backdrop" role="dialog" aria-modal="true" aria-label="Intro Video">
     <div class="modal video-modal">
       <div class="card-top">
         <span class="card-cat">Intro Video</span>
@@ -221,7 +300,7 @@
   </div>
 
   <!-- Portfolio Studio Drawer -->
-  <div id="studio-drawer" class="drawer-backdrop">
+  <div id="studio-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Portfolio Studio">
     <aside class="drawer">
       <div class="drawer-header">
         <h3>Portfolio Studio</h3>
@@ -275,7 +354,7 @@
     </aside>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="importmap">
     {
