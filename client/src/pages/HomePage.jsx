@@ -453,15 +453,15 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-5">
+            <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6">
               {projects.map((proj) => (
                 <article
                   key={proj.id}
                   onClick={() => setSelectedProject(proj)}
-                  className="group grid cursor-pointer grid-cols-1 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b1120] transition hover:-translate-y-1 hover:border-teal-400/50 md:grid-cols-[320px_1fr]"
+                  className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b1120] transition hover:-translate-y-1 hover:border-teal-400/50"
                 >
                   {/* Dark Preview Stage */}
-                  <div className="relative flex min-h-[200px] items-center justify-center bg-[#04060c] p-4">
+                  <div className="relative flex h-60 items-center justify-center bg-[#04060c] p-5">
                     {proj.thumbnail_url ? (
                       <img
                         src={resolveAssetUrl(proj.thumbnail_url)}

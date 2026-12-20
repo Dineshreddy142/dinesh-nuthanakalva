@@ -609,17 +609,19 @@ body {
 .projects-3col {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.15rem;
+  gap: 1.5rem;
+  max-width: 780px;
+  margin: 0 auto;
   perspective: 1000px;
 }
 
 .project-tile {
   background: #0b1120;
   border: 1px solid rgba(30, 41, 59, 0.9);
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: 320px 1fr;
+  display: flex;
+  flex-direction: column;
   cursor: pointer;
   transform-style: preserve-3d;
   transition: transform 0.16s ease-out, border-color 0.2s;
@@ -631,26 +633,26 @@ body {
 
 .project-stage-preview {
   position: relative;
-  min-height: 200px;
+  height: 230px;
   background: #04060c;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.1rem;
+  padding: 1.5rem;
 }
 
 .project-mini-app {
   width: 100%;
-  max-width: 210px;
-  height: 155px;
-  border-radius: 12px;
+  max-width: 240px;
+  height: 170px;
+  border-radius: 14px;
   border: 1px solid rgba(30, 41, 59, 0.95);
   background: #0a0f1d;
-  padding: 0.75rem;
+  padding: 0.9rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
 }
 
 .mini-app-top {

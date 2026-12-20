@@ -341,22 +341,35 @@ function renderProjects() {
     .map(
       (p) => `
       <article class="project-tile" data-project-id="${escapeHtml(p.id)}">
-        <div class="project-banner">
-          <span class="project-banner-icon">${escapeHtml(p.icon || "🚀")}</span>
-          <span class="project-banner-year">${escapeHtml(p.year)}</span>
+        <div class="project-stage-preview">
+          <div class="project-mini-app">
+            <div class="mini-app-top">
+              <span>${escapeHtml(p.icon || "🚀")} ${escapeHtml(p.title)}</span>
+              <span class="mini-app-dot"></span>
+            </div>
+            <div class="mini-app-lines">
+              <span></span><span></span>
+            </div>
+            <div class="mini-app-cta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
+          </div>
+          <a class="live-pill-btn" href="${safeUrl(p.liveUrl || p.repoUrl)}" target="_blank" rel="noopener">Open live project ↗</a>
         </div>
         <div class="project-tile-body">
-          <h3>${escapeHtml(p.title)}</h3>
-          <p>${escapeHtml(p.description)}</p>
-          <div class="tags">${p.tags.slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
-          <div class="tile-footer">
-            <span>View Project ↗</span>
-            ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button>` : ""}
+          <div class="project-title-plus">
+            <h3>${escapeHtml(p.title)}</h3>
+            <span class="plus-glyph" aria-hidden="true">+</span>
           </div>
+          <p>${escapeHtml(p.description)}</p>
+          <div class="project-stack-mono">${p.tags.map((t) => escapeHtml(t).toUpperCase()).join(" · ")}</div>
+          ${editMode ? `<div class="tile-footer"><button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button></div>` : ""}
         </div>
       </article>`
     )
     .join("");
+
+  grid.querySelectorAll(".live-pill-btn").forEach((a) => {
+    a.addEventListener("click", (e) => e.stopPropagation());
+  });
 
   grid.querySelectorAll(".project-tile").forEach((tile) => {
     attachTilt(tile, 12);
