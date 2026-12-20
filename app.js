@@ -351,7 +351,7 @@ function renderProjects() {
           <div class="tags">${p.tags.slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
           <div class="tile-footer">
             <span>View Project ↗</span>
-            ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : ""}
+            <button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button>
           </div>
         </div>
       </article>`
@@ -369,11 +369,13 @@ function renderProjects() {
   grid.querySelectorAll("[data-del-proj]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      const target = state.projects.find((p) => p.id === btn.dataset.delProj);
+      if (!confirm(`Delete project "${target?.title || "this item"}"?`)) return;
       state.projects = state.projects.filter((p) => p.id !== btn.dataset.delProj);
       saveState();
       updateStats();
       renderProjects();
-      showToast("Project removed");
+      showToast("Project deleted");
     });
   });
 }
@@ -437,7 +439,7 @@ function renderCertifications() {
               ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">View Certificate ↗</button>`
               : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
           }
-          ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}">Delete</button>` : ""}
+          <button class="delete-btn" data-del-cert="${escapeHtml(c.id)}" title="Delete certification">🗑 Delete</button>
         </div>
       </article>`
     )
@@ -463,11 +465,13 @@ function renderCertifications() {
   grid.querySelectorAll("[data-del-cert]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      const target = state.certifications.find((c) => c.id === btn.dataset.delCert);
+      if (!confirm(`Delete certification "${target?.title || "this item"}"?`)) return;
       state.certifications = state.certifications.filter((c) => c.id !== btn.dataset.delCert);
       saveState();
       updateStats();
       renderCertifications();
-      showToast("Certification removed");
+      showToast("Certification deleted");
     });
   });
 }
