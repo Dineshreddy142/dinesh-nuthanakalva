@@ -298,6 +298,18 @@
     </div>
   </div>
 
+  <!-- Certificate Image Lightbox Modal -->
+  <div id="cert-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+    <div class="modal cert-lightbox-modal">
+      <div class="card-top">
+        <span id="cert-modal-meta" class="card-cat">Certificate</span>
+        <button id="close-cert-modal" class="btn btn-ghost btn-sm" aria-label="Close certificate">✕</button>
+      </div>
+      <h3 id="cert-modal-title"></h3>
+      <img id="cert-modal-img" class="cert-lightbox-img" src="" alt="Certificate Preview" />
+    </div>
+  </div>
+
   <!-- Command Palette Modal -->
   <div id="cmd-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
     <div class="modal cmd-modal">
@@ -344,6 +356,8 @@
         <label>Category <input name="category" placeholder="e.g. Cloud, AI / ML, Industry Training" /></label>
         <label>Credential ID <input name="credentialId" placeholder="Optional ID" /></label>
         <label>Verification URL <input name="credentialUrl" placeholder="https://..." /></label>
+        <label>Certificate Image (Upload) <input name="imageFile" type="file" accept="image/*" /></label>
+        <label>Or Image URL <input name="imageUrl" placeholder="assets/cert.jpg or https://..." /></label>
         <label>Icon Emoji <input name="icon" placeholder="🏆" /></label>
         <label>Badge Accent Color
           <select name="accent">

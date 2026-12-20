@@ -47,7 +47,9 @@ function escapeHtml(value) {
 function safeUrl(url) {
   const trimmed = String(url ?? "").trim();
   if (!trimmed || trimmed === "#") return "#";
-  if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+  if (/^(https?:\/\/|data:image\/)/i.test(trimmed) || /^[a-zA-Z0-9_./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(trimmed)) {
+    return escapeHtml(trimmed);
+  }
   return "#";
 }
 
@@ -339,35 +341,22 @@ function renderProjects() {
     .map(
       (p) => `
       <article class="project-tile" data-project-id="${escapeHtml(p.id)}">
-        <div class="project-stage-preview">
-          <div class="project-mini-app">
-            <div class="mini-app-top">
-              <span>${escapeHtml(p.icon || "🚀")} ${escapeHtml(p.title)}</span>
-              <span class="mini-app-dot"></span>
-            </div>
-            <div class="mini-app-lines">
-              <span></span><span></span>
-            </div>
-            <div class="mini-app-cta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
-          </div>
-          <a class="live-pill-btn" href="${safeUrl(p.liveUrl || p.repoUrl)}" target="_blank" rel="noopener">Open live project ↗</a>
+        <div class="project-banner">
+          <span class="project-banner-icon">${escapeHtml(p.icon || "🚀")}</span>
+          <span class="project-banner-year">${escapeHtml(p.year)}</span>
         </div>
         <div class="project-tile-body">
-          <div class="project-title-plus">
-            <h3>${escapeHtml(p.title)}</h3>
-            <span class="plus-glyph" aria-hidden="true">+</span>
-          </div>
+          <h3>${escapeHtml(p.title)}</h3>
           <p>${escapeHtml(p.description)}</p>
-          <div class="project-stack-mono">${p.tags.map((t) => escapeHtml(t).toUpperCase()).join(" · ")}</div>
-          ${editMode ? `<div class="tile-footer"><button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button></div>` : ""}
+          <div class="tags">${p.tags.slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+          <div class="tile-footer">
+            <span>View Project ↗</span>
+            ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : ""}
+          </div>
         </div>
       </article>`
     )
     .join("");
-
-  grid.querySelectorAll(".live-pill-btn").forEach((a) => {
-    a.addEventListener("click", (e) => e.stopPropagation());
-  });
 
   grid.querySelectorAll(".project-tile").forEach((tile) => {
     attachTilt(tile, 12);
@@ -425,6 +414,13 @@ function renderCertifications() {
     .map(
       (c) => `
       <article class="card">
+        <div class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}" title="${c.imageUrl ? "Click to enlarge certificate" : "No image uploaded yet"}">
+          ${
+            c.imageUrl
+              ? `<img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" />`
+              : `<div class="cert-thumb-placeholder"><span style="font-size:2rem;">${escapeHtml(c.icon || "🏆")}</span><span>Upload image in + Add Cert</span></div>`
+          }
+        </div>
         <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#8b5cf6")}"></div>
         <div class="card-top">
           <span class="card-cat">${escapeHtml(c.category)}</span>
@@ -436,7 +432,11 @@ function renderCertifications() {
         </div>
         <p>${escapeHtml(c.issuer)}${c.credentialId ? ` · ID: ${escapeHtml(c.credentialId)}` : ""}</p>
         <div class="card-footer">
-          <a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>
+          ${
+            c.imageUrl
+              ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">View Certificate ↗</button>`
+              : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
+          }
           ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}">Delete</button>` : ""}
         </div>
       </article>`
@@ -444,6 +444,21 @@ function renderCertifications() {
     .join("");
 
   grid.querySelectorAll(".card").forEach((card) => attachTilt(card, 12));
+
+  grid.querySelectorAll("[data-cert-preview]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cert = state.certifications.find((c) => c.id === el.dataset.certPreview);
+      if (!cert || !cert.imageUrl) {
+        showToast("Upload a certificate image via + Add Cert");
+        return;
+      }
+      document.getElementById("cert-modal-meta").textContent = `${cert.category} · ${cert.date}`;
+      document.getElementById("cert-modal-title").textContent = cert.title;
+      document.getElementById("cert-modal-img").src = cert.imageUrl;
+      document.getElementById("cert-modal").classList.add("open");
+    });
+  });
 
   grid.querySelectorAll("[data-del-cert]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
@@ -586,6 +601,12 @@ function initModalsAndStudio() {
     if (e.target === projModal) projModal.classList.remove("open");
   });
 
+  const certModal = document.getElementById("cert-modal");
+  document.getElementById("close-cert-modal").addEventListener("click", () => certModal.classList.remove("open"));
+  certModal.addEventListener("click", (e) => {
+    if (e.target === certModal) certModal.classList.remove("open");
+  });
+
   const videoModal = document.getElementById("video-modal");
   const introVideo = document.getElementById("intro-video-player");
   const openIntroVideo = () => {
@@ -685,9 +706,19 @@ function initModalsAndStudio() {
     showToast("New project added!");
   });
 
-  formCert.addEventListener("submit", (e) => {
+  formCert.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(formCert);
+    const file = fd.get("imageFile");
+    let imageUrl = (fd.get("imageUrl") || "").trim();
+    if (file && file.size > 0) {
+      imageUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
     state.certifications.unshift({
       id: `cert-${Date.now()}`,
       title: fd.get("title").trim(),
@@ -696,6 +727,7 @@ function initModalsAndStudio() {
       category: fd.get("category").trim() || "Cloud",
       credentialId: fd.get("credentialId").trim(),
       credentialUrl: fd.get("credentialUrl").trim() || "#",
+      imageUrl,
       icon: fd.get("icon").trim() || "🏆",
       accent: fd.get("accent") || "#8b5cf6",
     });
@@ -735,6 +767,7 @@ function initModalsAndStudio() {
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       projModal.classList.remove("open");
+      certModal.classList.remove("open");
       closeVideo();
       closeStudio();
       cmd.close();
