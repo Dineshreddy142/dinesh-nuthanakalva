@@ -37,7 +37,7 @@
       <button class="btn btn-ghost btn-sm" id="sound-toggle" aria-pressed="false" title="Toggle Audio">
         <span id="sound-icon">🔇</span>
       </button>
-      <button class="btn btn-primary btn-sm" id="open-studio">+ Manage</button>
+      <button class="btn btn-primary btn-sm owner-only" id="open-studio">+ Manage</button>
     </div>
   </header>
 
@@ -172,7 +172,7 @@
           </div>
           <div class="controls">
             <input id="project-search" class="search-input" type="search" placeholder="Search projects..." aria-label="Search projects" />
-            <button id="quick-add-project" class="btn btn-primary btn-sm">+ Add Project</button>
+            <button id="quick-add-project" class="btn btn-primary btn-sm owner-only">+ Add Project</button>
           </div>
         </div>
         <div id="project-filters" class="filter-pills" style="margin-bottom:1rem;"></div>
@@ -201,7 +201,7 @@
         <div class="controls">
           <input id="cert-search" class="search-input" type="search" placeholder="Search certifications..." aria-label="Search certifications" />
           <div id="cert-filters" class="filter-pills"></div>
-          <button id="quick-add-cert" class="btn btn-primary btn-sm">+ Add Cert</button>
+          <button id="quick-add-cert" class="btn btn-primary btn-sm owner-only">+ Add Cert</button>
         </div>
       </div>
       <div id="certs-grid" class="certs-3col"></div>
@@ -266,6 +266,7 @@
       <a href="#projects">Projects</a>
       <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
+      <button id="owner-lock-btn" class="btn btn-ghost btn-sm" title="Owner Mode (Ctrl+Shift+A)" aria-label="Owner Mode">🔒</button>
       <a href="#home" class="scroll-top-btn" aria-label="Back to top">↑</a>
     </div>
   </footer>

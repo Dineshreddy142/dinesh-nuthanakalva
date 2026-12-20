@@ -351,7 +351,7 @@ function renderProjects() {
           <div class="tags">${p.tags.slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
           <div class="tile-footer">
             <span>View Project ↗</span>
-            <button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button>
+            ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button>` : ""}
           </div>
         </div>
       </article>`
@@ -417,11 +417,10 @@ function renderCertifications() {
       (c) => `
       <article class="card">
         <div class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}" title="${c.imageUrl ? "Click to enlarge certificate" : "No image uploaded yet"}">
-          ${
-            c.imageUrl
-              ? `<img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" />`
-              : `<div class="cert-thumb-placeholder"><span style="font-size:2rem;">${escapeHtml(c.icon || "🏆")}</span><span>Upload image in + Add Cert</span></div>`
-          }
+          ${c.imageUrl
+          ? `<img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" />`
+          : `<div class="cert-thumb-placeholder"><span style="font-size:2rem;">${escapeHtml(c.icon || "🏆")}</span><span>Upload image in + Add Cert</span></div>`
+        }
         </div>
         <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#8b5cf6")}"></div>
         <div class="card-top">
@@ -434,12 +433,11 @@ function renderCertifications() {
         </div>
         <p>${escapeHtml(c.issuer)}${c.credentialId ? ` · ID: ${escapeHtml(c.credentialId)}` : ""}</p>
         <div class="card-footer">
-          ${
-            c.imageUrl
-              ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">View Certificate ↗</button>`
-              : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
-          }
-          <button class="delete-btn" data-del-cert="${escapeHtml(c.id)}" title="Delete certification">🗑 Delete</button>
+          ${c.imageUrl
+          ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">View Certificate ↗</button>`
+          : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
+        }
+          ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}" title="Delete certification">🗑 Delete</button>` : ""}
         </div>
       </article>`
     )
@@ -671,11 +669,41 @@ function initModalsAndStudio() {
   };
 
   const closeStudio = () => {
-    editMode = false;
-    renderProjects();
-    renderCertifications();
     drawer.classList.remove("open");
   };
+
+  function toggleOwnerMode() {
+    if (editMode) {
+      editMode = false;
+      document.body.classList.remove("owner-unlocked");
+      document.getElementById("owner-lock-btn").textContent = "🔒";
+      closeStudio();
+      renderProjects();
+      renderCertifications();
+      showToast("Owner Mode locked");
+      return;
+    }
+    const pass = prompt("Enter Owner Passcode to unlock Add / Delete:");
+    if (pass === null) return;
+    if (pass.trim() !== "dinesh142") {
+      showToast("Incorrect passcode");
+      return;
+    }
+    editMode = true;
+    document.body.classList.add("owner-unlocked");
+    document.getElementById("owner-lock-btn").textContent = "🔓";
+    renderProjects();
+    renderCertifications();
+    showToast("Owner Mode unlocked! Add & Delete enabled.");
+  }
+
+  document.getElementById("owner-lock-btn").addEventListener("click", toggleOwnerMode);
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      toggleOwnerMode();
+    }
+  });
 
   document.getElementById("open-studio").addEventListener("click", () => openStudio("proj"));
   document.getElementById("quick-add-project").addEventListener("click", () => openStudio("proj"));

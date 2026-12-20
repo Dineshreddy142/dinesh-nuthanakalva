@@ -1288,6 +1288,9 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.owner-only { display: none !important; }
+body.owner-unlocked .owner-only { display: inline-flex !important; }
+
 .toast {
   position: fixed;
   bottom: 1.5rem;
