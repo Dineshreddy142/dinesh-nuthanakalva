@@ -29,9 +29,7 @@ let projectSearch = "";
 let certFilter = "All";
 let certSearch = "";
 let skillFilter = "All";
-let selectedProjectId = state.projects[0]?.id || null;
 let editMode = false;
-let sceneMode = "core";
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -61,7 +59,7 @@ function showToast(msg) {
 }
 
 /* ============================================================
-   1. WEB AUDIO API SCI-FI HUD SOUND ENGINE (MUTED BY DEFAULT)
+   1. WEB AUDIO API (MUTED BY DEFAULT)
 ============================================================ */
 const hudAudio = (() => {
   let enabled = false;
@@ -98,10 +96,9 @@ const hudAudio = (() => {
     const btn = document.getElementById("sound-toggle");
     const icon = document.getElementById("sound-icon");
     btn.setAttribute("aria-pressed", String(enabled));
-    btn.title = enabled ? "Mute HUD Audio" : "Toggle HUD Audio (Muted)";
     icon.textContent = enabled ? "🔊" : "🔇";
     if (enabled) playTone(660, 0.08, "triangle", 0.04);
-    showToast(enabled ? "HUD Audio Enabled" : "HUD Audio Muted");
+    showToast(enabled ? "Audio Enabled" : "Audio Muted");
   }
 
   return {
@@ -117,12 +114,9 @@ const hudAudio = (() => {
 const sceneApi = init3DScene(document.getElementById("bg-canvas"));
 
 function setSceneMode(mode) {
-  sceneMode = mode;
   document.querySelectorAll(".scene-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   });
-  const label = document.getElementById("hud-mode-label");
-  if (label) label.textContent = `SYS // ${mode.toUpperCase()}`;
   sceneApi?.setMode?.(mode);
   hudAudio.mode();
 }
@@ -133,7 +127,7 @@ function initSceneControls() {
   });
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest("button, a, .card, .skill-node")) {
+    if (e.target.closest("button, a, .project-tile, .card, .skill-node")) {
       sceneApi?.triggerPulse?.();
     }
   });
@@ -142,7 +136,7 @@ function initSceneControls() {
 }
 
 /* ============================================================
-   3. UI INTERACTIONS: CURSOR GLOW, SCROLL BAR, TYPING, TILT
+   3. CURSOR GLOW, SCROLL BAR, TYPING, 3D TILT
 ============================================================ */
 function initCursorAndScroll() {
   const glow = document.getElementById("cursor-glow");
@@ -185,13 +179,11 @@ function initRoleTyping() {
   tick();
 }
 
-function attachTilt(el, strength = 14) {
+function attachTilt(el, strength = 12) {
   el.addEventListener("mousemove", (e) => {
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--mx", `${x * 100}%`);
-    el.style.setProperty("--my", `${y * 100}%`);
     el.style.transform = `rotateY(${(x - 0.5) * strength}deg) rotateX(${-(y - 0.5) * strength}deg)`;
   });
   el.addEventListener("mouseleave", () => {
@@ -212,15 +204,15 @@ const SKILL_CATEGORY_MAP = {
   "Maven": "Backend",
   "JDBC": "Backend",
   "JavaScript": "Backend",
-  "n8n": "Automation & APIs",
-  "Telegram Bot API": "Automation & APIs",
-  "REST APIs": "Automation & APIs",
-  "Google Sheets": "Automation & APIs",
-  "Workflow Automation": "Automation & APIs",
+  "n8n": "Automation",
+  "Telegram Bot API": "Automation",
+  "REST APIs": "Automation",
+  "Google Sheets": "Automation",
+  "Workflow Automation": "Automation",
 };
 
 function renderSkillsMatrix() {
-  const categories = ["All", "AI & Agents", "Backend", "Automation & APIs"];
+  const categories = ["All", "AI & Agents", "Backend", "Automation"];
   const filtersEl = document.getElementById("skill-filters");
   filtersEl.innerHTML = categories
     .map((cat) => `<button class="pill ${cat === skillFilter ? "active" : ""}" data-skill-cat="${cat}">${cat}</button>`)
@@ -235,18 +227,18 @@ function renderSkillsMatrix() {
   });
 
   const filtered = SKILLS.filter((skill) => {
-    const cat = SKILL_CATEGORY_MAP[skill] || "Core Stack";
+    const cat = SKILL_CATEGORY_MAP[skill] || "Core";
     return skillFilter === "All" || cat === skillFilter;
   });
 
   const grid = document.getElementById("skills-grid");
   grid.innerHTML = filtered
     .map((skill) => {
-      const cat = SKILL_CATEGORY_MAP[skill] || "Core Stack";
+      const cat = SKILL_CATEGORY_MAP[skill] || "Core";
       return `
         <div class="skill-node">
-          <span class="skill-node-cat">${cat}</span>
-          <span class="skill-node-name">${skill}</span>
+          <span class="skill-node-cat">${escapeHtml(cat)}</span>
+          <span class="skill-node-name">${escapeHtml(skill)}</span>
         </div>`;
     })
     .join("");
@@ -254,66 +246,58 @@ function renderSkillsMatrix() {
   grid.querySelectorAll(".skill-node").forEach((node) => attachTilt(node, 12));
 }
 
+function updateStats() {
+  document.getElementById("stat-projects").textContent = `${state.projects.length}+`;
+  document.getElementById("stat-internships").textContent = `${EXPERIENCE.length}+`;
+  document.getElementById("stat-certs").textContent = `${state.certifications.length}+`;
+}
+
 function renderStaticSections() {
-  document.getElementById("nav-brand").textContent = PROFILE.brand;
-  document.getElementById("nav-hire-btn").href = `mailto:${PROFILE.email}`;
-  document.getElementById("availability-text").textContent = PROFILE.availability;
-  document.getElementById("hero-name").textContent = PROFILE.shortName;
+  document.getElementById("nav-brand").textContent = "Dinesh";
   document.getElementById("hero-desc").textContent = PROFILE.bio;
   document.getElementById("hero-photo").src = PROFILE.photo;
   document.getElementById("hero-photo").alt = PROFILE.name;
-  document.getElementById("hero-tel-spec").textContent = PROFILE.specialization;
-  document.getElementById("hero-tel-loc").textContent = PROFILE.location;
-  document.getElementById("hero-card-name").textContent = PROFILE.shortName;
-  document.getElementById("hero-card-loc").textContent = PROFILE.location;
-  document.getElementById("hero-card-edu").textContent = PROFILE.education;
+  document.getElementById("hero-github").href = PROFILE.github;
+  document.getElementById("hero-linkedin").href = PROFILE.linkedin;
+  document.getElementById("hero-email").href = `mailto:${PROFILE.email}`;
 
-  attachTilt(document.getElementById("hero-photo-card"), 16);
+  attachTilt(document.getElementById("hero-photo-card"), 14);
 
-  // Skills Marquee (duplicated for seamless loop)
-  const marquee = document.getElementById("marquee-track");
-  marquee.innerHTML = [...SKILLS, ...SKILLS].map((s) => `<span class="skill-chip">${s}</span>`).join("");
-
-  renderSkillsMatrix();
+  // Quick Info
+  document.getElementById("meta-education").textContent = PROFILE.education;
+  document.getElementById("meta-spec").textContent = PROFILE.specialization;
+  document.getElementById("meta-location").textContent = PROFILE.location;
+  document.getElementById("quick-email").textContent = PROFILE.email;
+  document.getElementById("availability-text").textContent = PROFILE.availability;
 
   // About
   document.getElementById("about-bio").textContent = PROFILE.bio;
   document.getElementById("about-motto").textContent = `"${PROFILE.motto}"`;
-  document.getElementById("meta-location").textContent = PROFILE.location;
-  document.getElementById("meta-education").textContent = PROFILE.education;
-  document.getElementById("meta-spec").textContent = PROFILE.specialization;
-  document.getElementById("meta-status").textContent = `● ${PROFILE.availability}`;
 
-  // Experience
+  renderSkillsMatrix();
+
+  // Experience Timeline
   const expWrap = document.getElementById("exp-container");
   expWrap.innerHTML = EXPERIENCE.map(
     (e) => `
-    <div class="exp-card">
-      <div>
-        <div class="exp-num">${e.num}</div>
-        <div class="tags">${e.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+    <div class="exp-item">
+      <div class="exp-item-head">
+        <strong>${escapeHtml(e.role)}</strong>
+        <span class="exp-badge">${escapeHtml(e.badge)}</span>
       </div>
-      <div>
-        <div class="exp-header">
-          <div>
-            <h3>${e.role}</h3>
-            <div class="exp-company">${e.company}</div>
-          </div>
-          <span class="exp-period">${e.period}</span>
-        </div>
-        <ul class="exp-list">${e.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>
-      </div>
+      <div class="exp-company">${escapeHtml(e.company)} · ${escapeHtml(e.period)}</div>
+      <ul class="exp-highlights">${e.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
     </div>`
   ).join("");
 
-  // Contact Links
-  document.getElementById("contact-email-card").href = `mailto:${PROFILE.email}`;
+  // Contact
   document.getElementById("contact-email-val").textContent = PROFILE.email;
+  document.getElementById("contact-location-val").textContent = PROFILE.location;
+  document.getElementById("contact-email-card").href = `mailto:${PROFILE.email}`;
   document.getElementById("contact-linkedin-card").href = PROFILE.linkedin;
   document.getElementById("contact-github-card").href = PROFILE.github;
-  const ghHandle = PROFILE.github.replace(/\/+$/, "").split("/").pop() || "github";
-  document.getElementById("contact-github-val").textContent = `@${ghHandle} ↗`;
-  document.getElementById("contact-location-val").textContent = PROFILE.location;
+
+  updateStats();
 }
 
 /* ============================================================
@@ -323,7 +307,7 @@ function renderProjects() {
   const categories = ["All", ...new Set(state.projects.map((p) => p.category))];
   const pillsEl = document.getElementById("project-filters");
   pillsEl.innerHTML = categories
-    .map((cat) => `<button class="pill ${cat === projectFilter ? "active" : ""}" data-cat="${cat}">${cat}</button>`)
+    .map((cat) => `<button class="pill ${cat === projectFilter ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
     .join("");
 
   pillsEl.querySelectorAll(".pill").forEach((btn) => {
@@ -346,72 +330,37 @@ function renderProjects() {
   });
 
   const grid = document.getElementById("projects-grid");
-  const stage = document.getElementById("project-stage");
   if (!filtered.length) {
     grid.innerHTML = `<p style="color:var(--muted)">No matching projects found.</p>`;
-    stage.innerHTML = `<p style="color:var(--muted)">Select or add a project to preview it here.</p>`;
     return;
-  }
-
-  if (!filtered.some((p) => p.id === selectedProjectId)) {
-    selectedProjectId = filtered[0].id;
   }
 
   grid.innerHTML = filtered
     .map(
       (p) => `
-      <div class="rail-item ${p.id === selectedProjectId ? "active" : ""}" data-project-id="${escapeHtml(p.id)}" role="button" tabindex="0">
-        <div class="rail-left">
-          <span class="rail-icon">${escapeHtml(p.icon || "🚀")}</span>
-          <div>
-            <div class="rail-title">${escapeHtml(p.title)}</div>
-            <div class="rail-meta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
+      <article class="project-tile" data-project-id="${escapeHtml(p.id)}">
+        <div class="project-banner">
+          <span class="project-banner-icon">${escapeHtml(p.icon || "🚀")}</span>
+          <span class="project-banner-year">${escapeHtml(p.year)}</span>
+        </div>
+        <div class="project-tile-body">
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${escapeHtml(p.description)}</p>
+          <div class="tags">${p.tags.slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+          <div class="tile-footer">
+            <span>View Project ↗</span>
+            ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : ""}
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:0.5rem;">
-          ${editMode ? `<button class="delete-btn" data-del-proj="${escapeHtml(p.id)}">Delete</button>` : `<span style="color:var(--accent)">→</span>`}
-        </div>
-      </div>`
+      </article>`
     )
     .join("");
 
-  const activeProj = filtered.find((p) => p.id === selectedProjectId) || filtered[0];
-  stage.innerHTML = `
-    <div class="stage-header">
-      <span class="card-cat">${escapeHtml(activeProj.category)} · ${escapeHtml(activeProj.year)}</span>
-      <span class="rail-meta">PROJECT_${escapeHtml(activeProj.num || "01")}</span>
-    </div>
-    <div class="card-title-row">
-      <span class="card-icon" style="font-size:2rem;">${escapeHtml(activeProj.icon || "🚀")}</span>
-      <h3 class="stage-title">${escapeHtml(activeProj.title)}</h3>
-    </div>
-    <p class="stage-desc">${escapeHtml(activeProj.description)}</p>
-    <div class="tags">${activeProj.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
-    <div class="stage-actions">
-      <a class="btn btn-sm" href="${safeUrl(activeProj.liveUrl)}" target="_blank" rel="noopener">Live / Preview ↗</a>
-      <a class="btn btn-ghost btn-sm" href="${safeUrl(activeProj.repoUrl)}" target="_blank" rel="noopener">GitHub Repo ↗</a>
-      <button class="btn btn-ghost btn-sm" id="stage-expand-btn">Full View</button>
-    </div>
-  `;
-
-  attachTilt(stage, 8);
-  document.getElementById("stage-expand-btn").addEventListener("click", () => {
-    hudAudio.click();
-    openProjectModal(activeProj.id);
-  });
-
-  grid.querySelectorAll(".rail-item").forEach((item) => {
-    const select = () => {
-      selectedProjectId = item.dataset.projectId;
+  grid.querySelectorAll(".project-tile").forEach((tile) => {
+    attachTilt(tile, 12);
+    tile.addEventListener("click", () => {
       hudAudio.click();
-      renderProjects();
-    };
-    item.addEventListener("click", select);
-    item.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        select();
-      }
+      openProjectModal(tile.dataset.projectId);
     });
   });
 
@@ -420,6 +369,7 @@ function renderProjects() {
       e.stopPropagation();
       state.projects = state.projects.filter((p) => p.id !== btn.dataset.delProj);
       saveState();
+      updateStats();
       renderProjects();
       showToast("Project removed");
     });
@@ -430,7 +380,7 @@ function renderCertifications() {
   const categories = ["All", ...new Set(state.certifications.map((c) => c.category))];
   const pillsEl = document.getElementById("cert-filters");
   pillsEl.innerHTML = categories
-    .map((cat) => `<button class="pill ${cat === certFilter ? "active" : ""}" data-cat="${cat}">${cat}</button>`)
+    .map((cat) => `<button class="pill ${cat === certFilter ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
     .join("");
 
   pillsEl.querySelectorAll(".pill").forEach((btn) => {
@@ -462,31 +412,32 @@ function renderCertifications() {
     .map(
       (c) => `
       <article class="card">
-        <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#6366f1")}"></div>
+        <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#8b5cf6")}"></div>
         <div class="card-top">
           <span class="card-cat">${escapeHtml(c.category)}</span>
           <span>${escapeHtml(c.date)}</span>
         </div>
         <div class="card-title-row">
-          <span class="card-icon">${escapeHtml(c.icon || "🏆")}</span>
+          <span>${escapeHtml(c.icon || "🏆")}</span>
           <h3>${escapeHtml(c.title)}</h3>
         </div>
         <p>${escapeHtml(c.issuer)}${c.credentialId ? ` · ID: ${escapeHtml(c.credentialId)}` : ""}</p>
         <div class="card-footer">
-          <a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:var(--accent-2);text-decoration:none;">Verify Credential ↗</a>
+          <a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>
           ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}">Delete</button>` : ""}
         </div>
       </article>`
     )
     .join("");
 
-  grid.querySelectorAll(".card").forEach((card) => attachTilt(card, 14));
+  grid.querySelectorAll(".card").forEach((card) => attachTilt(card, 12));
 
   grid.querySelectorAll("[data-del-cert]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       state.certifications = state.certifications.filter((c) => c.id !== btn.dataset.delCert);
       saveState();
+      updateStats();
       renderCertifications();
       showToast("Certification removed");
     });
@@ -504,21 +455,21 @@ function initCommandPalette({ openIntroVideo, openStudio, copyEmail }) {
   let filtered = [];
 
   const commands = [
-    { label: "Jump to Hero", tag: "Section", run: () => document.getElementById("hero").scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to Skills Matrix", tag: "Section", run: () => document.getElementById("skills").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Home", tag: "Section", run: () => document.getElementById("home").scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to About", tag: "Section", run: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to Experience", tag: "Section", run: () => document.getElementById("experience").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Skills", tag: "Section", run: () => document.getElementById("skills").scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to Projects", tag: "Section", run: () => document.getElementById("projects").scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Experience", tag: "Section", run: () => document.getElementById("experience").scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to Certifications", tag: "Section", run: () => document.getElementById("certifications").scrollIntoView({ behavior: "smooth" }) },
     { label: "Jump to Contact", tag: "Section", run: () => document.getElementById("contact").scrollIntoView({ behavior: "smooth" }) },
-    { label: "3D Mode: Core (Neural Core)", tag: "3D Engine", run: () => setSceneMode("core") },
-    { label: "3D Mode: Grid (Cyber Terrain)", tag: "3D Engine", run: () => setSceneMode("grid") },
-    { label: "3D Mode: Warp (Hyperspace)", tag: "3D Engine", run: () => setSceneMode("warp") },
-    { label: "3D Mode: Matrix (Data Cubes)", tag: "3D Engine", run: () => setSceneMode("matrix") },
+    { label: "3D Mode: Core", tag: "3D", run: () => setSceneMode("core") },
+    { label: "3D Mode: Grid", tag: "3D", run: () => setSceneMode("grid") },
+    { label: "3D Mode: Warp", tag: "3D", run: () => setSceneMode("warp") },
+    { label: "3D Mode: Matrix", tag: "3D", run: () => setSceneMode("matrix") },
     { label: "Watch Intro Video", tag: "Media", run: openIntroVideo },
-    { label: "Open Portfolio Studio (+ Add / Manage)", tag: "Studio", run: openStudio },
+    { label: "Open Portfolio Studio (+ Add Project / Cert)", tag: "Studio", run: () => openStudio("proj") },
     { label: "Copy Email Address", tag: "Action", run: copyEmail },
-    { label: "Toggle HUD Audio", tag: "Audio", run: () => hudAudio.toggle() },
+    { label: "Toggle Audio", tag: "Audio", run: () => hudAudio.toggle() },
   ];
 
   function render() {
@@ -531,8 +482,8 @@ function initCommandPalette({ openIntroVideo, openStudio, copyEmail }) {
           .map(
             (c, i) => `
           <button class="cmd-item ${i === activeIdx ? "active" : ""}" data-cmd-idx="${i}" role="option" aria-selected="${i === activeIdx}">
-            <span>${c.label}</span>
-            <span class="cmd-item-tag">${c.tag}</span>
+            <span>${escapeHtml(c.label)}</span>
+            <span class="cmd-item-tag">${escapeHtml(c.tag)}</span>
           </button>`
           )
           .join("")
@@ -548,7 +499,6 @@ function initCommandPalette({ openIntroVideo, openStudio, copyEmail }) {
     if (!cmd) return;
     close();
     hudAudio.click();
-    sceneApi?.triggerPulse?.();
     cmd.run();
   }
 
@@ -602,7 +552,7 @@ function initCommandPalette({ openIntroVideo, openStudio, copyEmail }) {
 }
 
 /* ============================================================
-   7. MODALS & PORTFOLIO STUDIO DRAWER
+   7. MODALS, STUDIO DRAWER & CONTACT FORM
 ============================================================ */
 function openProjectModal(id) {
   const proj = state.projects.find((p) => p.id === id);
@@ -610,9 +560,9 @@ function openProjectModal(id) {
   document.getElementById("modal-cat").textContent = `${proj.category} · ${proj.year}`;
   document.getElementById("modal-title").textContent = `${proj.icon || "🚀"} ${proj.title}`;
   document.getElementById("modal-desc").textContent = proj.description;
-  document.getElementById("modal-tags").innerHTML = proj.tags.map((t) => `<span class="tag">${t}</span>`).join("");
-  document.getElementById("modal-live").href = proj.liveUrl || "#";
-  document.getElementById("modal-repo").href = proj.repoUrl || "#";
+  document.getElementById("modal-tags").innerHTML = proj.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+  document.getElementById("modal-live").href = safeUrl(proj.liveUrl);
+  document.getElementById("modal-repo").href = safeUrl(proj.repoUrl);
   document.getElementById("project-modal").classList.add("open");
 }
 
@@ -645,18 +595,43 @@ function initModalsAndStudio() {
   };
   document.getElementById("copy-email-btn").addEventListener("click", copyEmail);
 
+  // Contact Form -> opens pre-filled mailto & confirms
+  document.getElementById("contact-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = fd.get("name").trim();
+    const email = fd.get("email").trim();
+    const msg = fd.get("message").trim();
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+    const body = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    e.target.reset();
+    showToast("Opening your email client...");
+  });
+
+  // Studio Drawer
   const drawer = document.getElementById("studio-drawer");
   const tabProj = document.getElementById("tab-proj");
   const tabCert = document.getElementById("tab-cert");
   const formProj = document.getElementById("form-project");
   const formCert = document.getElementById("form-cert");
 
-  const openStudio = () => {
+  const switchStudioTab = (tab) => {
+    const isProj = tab !== "cert";
+    tabProj.classList.toggle("active", isProj);
+    tabCert.classList.toggle("active", !isProj);
+    formProj.style.display = isProj ? "flex" : "none";
+    formCert.style.display = isProj ? "none" : "flex";
+  };
+
+  const openStudio = (tab = "proj") => {
     editMode = true;
+    switchStudioTab(tab);
     renderProjects();
     renderCertifications();
     drawer.classList.add("open");
   };
+
   const closeStudio = () => {
     editMode = false;
     renderProjects();
@@ -664,25 +639,16 @@ function initModalsAndStudio() {
     drawer.classList.remove("open");
   };
 
-  document.getElementById("open-studio").addEventListener("click", openStudio);
+  document.getElementById("open-studio").addEventListener("click", () => openStudio("proj"));
+  document.getElementById("quick-add-project").addEventListener("click", () => openStudio("proj"));
+  document.getElementById("quick-add-cert").addEventListener("click", () => openStudio("cert"));
   document.getElementById("close-studio").addEventListener("click", closeStudio);
   drawer.addEventListener("click", (e) => {
     if (e.target === drawer) closeStudio();
   });
 
-  tabProj.addEventListener("click", () => {
-    tabProj.classList.add("active");
-    tabCert.classList.remove("active");
-    formProj.style.display = "flex";
-    formCert.style.display = "none";
-  });
-
-  tabCert.addEventListener("click", () => {
-    tabCert.classList.add("active");
-    tabProj.classList.remove("active");
-    formCert.style.display = "flex";
-    formProj.style.display = "none";
-  });
+  tabProj.addEventListener("click", () => switchStudioTab("proj"));
+  tabCert.addEventListener("click", () => switchStudioTab("cert"));
 
   formProj.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -700,6 +666,7 @@ function initModalsAndStudio() {
       repoUrl: fd.get("repoUrl").trim() || "#",
     });
     saveState();
+    updateStats();
     formProj.reset();
     renderProjects();
     showToast("New project added!");
@@ -717,9 +684,10 @@ function initModalsAndStudio() {
       credentialId: fd.get("credentialId").trim(),
       credentialUrl: fd.get("credentialUrl").trim() || "#",
       icon: fd.get("icon").trim() || "🏆",
-      accent: fd.get("accent") || "#6366f1",
+      accent: fd.get("accent") || "#8b5cf6",
     });
     saveState();
+    updateStats();
     formCert.reset();
     renderCertifications();
     showToast("New certification added!");
@@ -743,6 +711,7 @@ function initModalsAndStudio() {
   document.getElementById("reset-data").addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEY);
     state = { projects: [...DEFAULT_PROJECTS], certifications: [...DEFAULT_CERTS] };
+    updateStats();
     renderProjects();
     renderCertifications();
     showToast("Reset to data.js defaults");
@@ -760,18 +729,8 @@ function initModalsAndStudio() {
   });
 }
 
-document.getElementById("project-search").addEventListener("input", (e) => {
-  projectSearch = e.target.value;
-  renderProjects();
-});
-
-document.getElementById("cert-search").addEventListener("input", (e) => {
-  certSearch = e.target.value;
-  renderCertifications();
-});
-
-function initDockScrollSpy() {
-  const links = document.querySelectorAll(".dock-link");
+function initNavScrollSpy() {
+  const links = document.querySelectorAll(".nav-link");
   const sections = [...links]
     .map((l) => document.getElementById(l.dataset.section))
     .filter(Boolean);
@@ -785,15 +744,25 @@ function initDockScrollSpy() {
         }
       });
     },
-    { threshold: 0.35 }
+    { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
   );
 
   sections.forEach((sec) => observer.observe(sec));
 }
 
+document.getElementById("project-search").addEventListener("input", (e) => {
+  projectSearch = e.target.value;
+  renderProjects();
+});
+
+document.getElementById("cert-search").addEventListener("input", (e) => {
+  certSearch = e.target.value;
+  renderCertifications();
+});
+
 initSceneControls();
 initCursorAndScroll();
-initDockScrollSpy();
+initNavScrollSpy();
 renderStaticSections();
 initRoleTyping();
 renderProjects();

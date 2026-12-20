@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090807" />
-  <meta name="description" content="Dinesh Reddy Nuthanakalva — Agentic AI Developer & Backend Engineer." />
-  <title>Dinesh Reddy — 3D Portfolio</title>
+  <meta name="theme-color" content="#070612" />
+  <meta name="description" content="Nuthanakalva Dinesh Reddy — Agentic AI Developer & Backend Engineer." />
+  <title>Dinesh Reddy — 3D Bento Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -16,222 +16,258 @@
   <div class="cursor-glow" id="cursor-glow"></div>
   <canvas id="bg-canvas"></canvas>
 
-  <!-- Minimal Top Header -->
-  <header class="topbar">
-    <div class="topbar-left">
-      <a href="#hero" class="nav-brand" id="nav-brand">DR.</a>
-      <span class="availability-pill">
-        <span class="badge-dot"></span>
-        <span id="availability-text">Available for Opportunities</span>
-      </span>
-    </div>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <a href="#home" class="brand">
+      <span class="brand-badge">D</span>
+      <span class="brand-text" id="nav-brand">Dinesh</span>
+    </a>
 
-    <div class="scene-switcher" role="group" aria-label="3D Background Mode">
-      <button class="scene-btn active" data-mode="core">Core</button>
-      <button class="scene-btn" data-mode="grid">Grid</button>
-      <button class="scene-btn" data-mode="warp">Warp</button>
-      <button class="scene-btn" data-mode="matrix">Matrix</button>
-    </div>
+    <nav class="nav-pill" aria-label="Primary Navigation">
+      <a href="#home" class="nav-link active" data-section="home">Home</a>
+      <a href="#about" class="nav-link" data-section="about">About</a>
+      <a href="#projects" class="nav-link" data-section="projects">Projects</a>
+      <a href="#skills" class="nav-link" data-section="skills">Skills</a>
+      <a href="#experience" class="nav-link" data-section="experience">Experience</a>
+      <a href="#certifications" class="nav-link" data-section="certifications">Certs</a>
+      <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+    </nav>
 
-    <div class="topbar-actions">
-      <button class="btn btn-ghost btn-sm cmd-trigger" id="open-cmd" title="Command Palette (Ctrl+K)" aria-label="Open Command Palette">
-        <span class="cmd-label-desktop">⌘K</span>
-        <span class="cmd-label-mobile">Menu</span>
-      </button>
-      <button class="btn btn-ghost btn-sm" id="sound-toggle" aria-pressed="false" title="Toggle Ambient Audio (Muted)" aria-label="Toggle Ambient Audio">
+    <div class="nav-actions">
+      <div class="scene-switcher" role="group" aria-label="3D Mode">
+        <button class="scene-btn active" data-mode="core">Core</button>
+        <button class="scene-btn" data-mode="grid">Grid</button>
+        <button class="scene-btn" data-mode="warp">Warp</button>
+        <button class="scene-btn" data-mode="matrix">Matrix</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="open-cmd" title="Command Palette (Ctrl+K)">⌘K</button>
+      <button class="btn btn-ghost btn-sm" id="sound-toggle" aria-pressed="false" title="Toggle Audio">
         <span id="sound-icon">🔇</span>
       </button>
-      <button class="btn btn-ghost btn-sm" id="open-studio">+ Studio</button>
-      <a class="btn btn-sm" id="nav-hire-btn" href="mailto:ndineshreddy1428@gmail.com">Hire Me ↗</a>
+      <button class="btn btn-primary btn-sm" id="open-studio">+ Manage</button>
     </div>
   </header>
 
-  <!-- Floating Bottom Spatial Dock -->
-  <nav class="floating-dock" aria-label="Section Navigation">
-    <a href="#hero" class="dock-link active" data-section="hero">Overview</a>
-    <a href="#projects" class="dock-link" data-section="projects">Projects</a>
-    <a href="#experience" class="dock-link" data-section="experience">Experience</a>
-    <a href="#skills" class="dock-link" data-section="skills">Stack</a>
-    <a href="#certifications" class="dock-link" data-section="certifications">Certs</a>
-    <a href="#contact" class="dock-link" data-section="contact">Contact</a>
-  </nav>
-
-  <main class="content">
-    <!-- Editorial Hero Stage -->
-    <section id="hero" class="section hero-stage">
-      <div class="hero-center">
-        <div class="hero-portrait-pill" id="hero-photo-card">
-          <img id="hero-photo" src="dinesh.png" alt="Dinesh Reddy" />
-          <div class="portrait-pill-info">
-            <strong id="hero-card-name">Dinesh Reddy</strong>
-            <span id="hero-card-loc">Chennai, India</span>
-          </div>
-          <button id="open-intro-video" class="btn btn-sm btn-ghost portrait-play-btn" title="Watch Intro Video">▶ Intro</button>
-        </div>
-
-        <h1 class="hero-title" id="hero-name">DINESH REDDY</h1>
-
-        <div class="hero-role-line">
+  <main class="container">
+    <!-- 3-Column Bento Hero -->
+    <section id="home" class="hero-bento">
+      <div class="hero-left">
+        <div class="hello-pill">👋 Hello, I'm</div>
+        <h1 class="hero-heading">
+          Nuthanakalva<br />
+          Dinesh <span class="text-purple">Reddy</span>
+        </h1>
+        <p class="hero-subtitle">
           <span id="role-typing"></span><span class="typing-cursor"></span>
+        </p>
+        <p class="hero-bio" id="hero-desc"></p>
+
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary">🚀 View My Projects →</a>
+          <a href="#contact" class="btn btn-outline">✉ Contact Me</a>
+          <button id="open-intro-video" class="btn btn-outline">▶ Intro</button>
         </div>
 
-        <p class="hero-desc" id="hero-desc"></p>
-
-        <div class="hero-cta">
-          <a href="#projects" class="btn">Explore Showcase ↓</a>
-          <a href="#contact" class="btn btn-ghost">Start a Conversation</a>
+        <div class="social-row">
+          <a id="hero-github" class="social-icon" href="#" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">GH</a>
+          <a id="hero-linkedin" class="social-icon" href="#" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">in</a>
+          <a id="hero-email" class="social-icon" href="mailto:ndineshreddy1428@gmail.com" title="Email" aria-label="Email">✉</a>
         </div>
+      </div>
 
-        <div class="hero-stats-strip">
-          <div class="stat-pill">
-            <span class="stat-label">Focus</span>
-            <strong id="hero-tel-spec">Agentic AI + Backend</strong>
+      <!-- Center Portrait with Glowing Orbit Ring -->
+      <div class="hero-center-portrait">
+        <div class="portrait-aura"></div>
+        <div class="portrait-ring" aria-hidden="true"></div>
+        <div class="portrait-frame" id="hero-photo-card">
+          <img id="hero-photo" src="dinesh.png" alt="Dinesh Reddy" />
+        </div>
+      </div>
+
+      <!-- Right Quick Info + 3 Stats -->
+      <div class="hero-right">
+        <div class="bento-card quick-info-card">
+          <div class="card-head-inline">
+            <span class="icon-badge">👤</span>
+            <h3>Quick Info</h3>
           </div>
-          <div class="stat-pill">
-            <span class="stat-label">Education</span>
-            <strong id="hero-card-edu">CSE · Final Year</strong>
+          <ul class="quick-list">
+            <li>
+              <span class="qi-icon">🎓</span>
+              <div>
+                <strong id="meta-education">CSE, Final Year</strong>
+                <span id="meta-spec">Agentic AI + Backend</span>
+              </div>
+            </li>
+            <li>
+              <span class="qi-icon">📍</span>
+              <span id="meta-location">Chennai, India</span>
+            </li>
+            <li>
+              <span class="qi-icon">✉</span>
+              <span id="quick-email">ndineshreddy1428@gmail.com</span>
+            </li>
+            <li>
+              <span class="status-dot"></span>
+              <span id="availability-text">Open to Opportunities</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="stats-row">
+          <div class="bento-card stat-box">
+            <strong id="stat-projects">4+</strong>
+            <span>Projects</span>
           </div>
-          <div class="stat-pill">
-            <span class="stat-label">Base</span>
-            <strong id="hero-tel-loc">Chennai, India</strong>
+          <div class="bento-card stat-box">
+            <strong id="stat-internships">1+</strong>
+            <span>Internship</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills Marquee -->
-    <div class="marquee-wrap" aria-label="Skills Ticker">
-      <div class="marquee-track" id="marquee-track"></div>
-    </div>
-
-    <!-- Master-Detail Projects Showcase -->
-    <section id="projects" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">01 // Interactive Showcase</div>
-          <h2>Selected Projects</h2>
-          <p class="section-sub">Select a project from the rail to inspect it on stage, or add new ones in + Studio.</p>
-        </div>
-        <div class="controls">
-          <input id="project-search" class="search-input" type="search" placeholder="Search projects or stack..." aria-label="Search projects" />
-          <div id="project-filters" class="filter-pills"></div>
-        </div>
-      </div>
-
-      <div class="showcase-split">
-        <div id="projects-grid" class="projects-rail"></div>
-        <div id="project-stage" class="project-stage"></div>
-      </div>
-    </section>
-
-    <!-- Experience & About Split -->
-    <section id="experience" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">02 // Experience &amp; Story</div>
-          <h2>Journey &amp; Engineering</h2>
-        </div>
-      </div>
-
-      <div class="journey-split">
-        <div id="exp-container"></div>
-
-        <div id="about" class="bento-card about-panel">
-          <span class="meta-label">About Me</span>
-          <p class="bento-lead" id="about-bio"></p>
-          <div class="motto-box" id="about-motto"></div>
-          <div class="meta-grid">
-            <div class="meta-item">
-              <span class="meta-label">Location</span>
-              <span class="meta-val" id="meta-location"></span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">Education</span>
-              <span class="meta-val" id="meta-education"></span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">Focus</span>
-              <span class="meta-val" id="meta-spec"></span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">Status</span>
-              <span class="meta-val" style="color:var(--green)" id="meta-status"></span>
-            </div>
+          <div class="bento-card stat-box">
+            <strong id="stat-certs">2+</strong>
+            <span>Certs</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Capabilities Matrix -->
-    <section id="skills" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">03 // Capabilities</div>
-          <h2>Tech Stack Matrix</h2>
-          <p class="section-sub">Filter core competencies across Agentic AI, Backend Engineering, and Automation.</p>
+    <!-- Row 2: About Me + My Skills -->
+    <section class="bento-row-2">
+      <div id="about" class="bento-card about-bento">
+        <img src="dinesh.png" alt="Dinesh Reddy" class="about-thumb" />
+        <div class="about-body">
+          <div class="card-head-inline">
+            <span class="icon-badge">👤</span>
+            <h2>About Me</h2>
+          </div>
+          <p id="about-bio"></p>
+          <p class="about-motto" id="about-motto"></p>
+          <a href="#experience" class="btn btn-primary btn-sm">Learn More →</a>
         </div>
-        <div class="controls">
+      </div>
+
+      <div id="skills" class="bento-card skills-bento">
+        <div class="bento-head-split">
+          <div class="card-head-inline">
+            <span class="icon-badge">⚡</span>
+            <h2>My Skills</h2>
+          </div>
           <div id="skill-filters" class="filter-pills"></div>
         </div>
+        <div id="skills-grid" class="skills-tile-grid"></div>
       </div>
-      <div id="skills-grid" class="skills-grid"></div>
     </section>
 
-    <!-- Certifications -->
-    <section id="certifications" class="section">
-      <div class="section-head">
+    <!-- Row 3: My Projects + Experience -->
+    <section class="bento-row-3">
+      <div id="projects" class="bento-card projects-bento">
+        <div class="bento-head-split">
+          <div>
+            <div class="card-head-inline">
+              <span class="icon-badge">&lt;/&gt;</span>
+              <h2>My Projects</h2>
+            </div>
+            <p class="bento-sub">Here are some of my recent projects. Click to explore more!</p>
+          </div>
+          <div class="controls">
+            <input id="project-search" class="search-input" type="search" placeholder="Search projects..." aria-label="Search projects" />
+            <button id="quick-add-project" class="btn btn-primary btn-sm">+ Add Project</button>
+          </div>
+        </div>
+        <div id="project-filters" class="filter-pills" style="margin-bottom:1rem;"></div>
+        <div id="projects-grid" class="projects-3col"></div>
+      </div>
+
+      <div id="experience" class="bento-card exp-bento">
+        <div class="card-head-inline" style="margin-bottom:1.1rem;">
+          <span class="icon-badge">💼</span>
+          <h2>Experience</h2>
+        </div>
+        <div id="exp-container" class="exp-timeline"></div>
+      </div>
+    </section>
+
+    <!-- Row 4: Certifications Bento -->
+    <section id="certifications" class="bento-card certs-bento">
+      <div class="bento-head-split">
         <div>
-          <div class="section-kicker">04 // Credentials</div>
-          <h2>Certifications</h2>
-          <p class="section-sub">Verified training, academic credits, and technical credentials.</p>
+          <div class="card-head-inline">
+            <span class="icon-badge">🏆</span>
+            <h2>Certifications</h2>
+          </div>
+          <p class="bento-sub">Verified training, academic credits, and technical credentials.</p>
         </div>
         <div class="controls">
           <input id="cert-search" class="search-input" type="search" placeholder="Search certifications..." aria-label="Search certifications" />
           <div id="cert-filters" class="filter-pills"></div>
+          <button id="quick-add-cert" class="btn btn-primary btn-sm">+ Add Cert</button>
         </div>
       </div>
-      <div id="certs-grid" class="grid"></div>
+      <div id="certs-grid" class="certs-3col"></div>
     </section>
 
-    <!-- Contact Concierge -->
-    <section id="contact" class="section">
-      <div class="contact-concierge">
-        <div class="concierge-lead">
-          <div class="section-kicker">05 // Contact</div>
-          <h2>Let’s Build Something Extraordinary</h2>
-          <p class="section-sub">Open to AI Engineering, Backend, and Full-Stack opportunities.</p>
-          <div class="concierge-cta">
-            <a id="contact-email-card" class="btn" href="mailto:ndineshreddy1428@gmail.com">Send Direct Email ↗</a>
-            <button id="copy-email-btn" class="btn btn-ghost">📋 Copy Email</button>
+    <!-- Row 5: Let's Connect! Contact Bento -->
+    <section id="contact" class="bento-card contact-bento">
+      <div class="contact-left">
+        <span class="connect-kicker">✈ Get In Touch</span>
+        <h2>Let’s <span class="text-purple">Connect!</span></h2>
+        <p class="bento-sub">Have a project in mind, a question, or just want to say hi? Feel free to reach out!</p>
+      </div>
+
+      <div class="contact-middle">
+        <div class="mini-info-card" id="copy-email-btn" style="cursor:pointer;" title="Click to copy email">
+          <span class="icon-badge">✉</span>
+          <div>
+            <strong>Email (Click to Copy)</strong>
+            <span id="contact-email-val">ndineshreddy1428@gmail.com</span>
           </div>
         </div>
-
-        <div class="concierge-links">
-          <div class="contact-card">
-            <span class="meta-label">Email</span>
-            <strong id="contact-email-val">ndineshreddy1428@gmail.com</strong>
+        <div class="mini-info-card">
+          <span class="icon-badge">📍</span>
+          <div>
+            <strong>Location</strong>
+            <span id="contact-location-val">Chennai, India</span>
           </div>
-          <a id="contact-linkedin-card" class="contact-card" href="#" target="_blank" rel="noopener">
-            <span class="meta-label">LinkedIn</span>
-            <strong>Nuthanakalva Dinesh Reddy ↗</strong>
-          </a>
-          <a id="contact-github-card" class="contact-card" href="#" target="_blank" rel="noopener">
-            <span class="meta-label">GitHub</span>
-            <strong id="contact-github-val">@Dineshreddy142 ↗</strong>
-          </a>
-          <div class="contact-card">
-            <span class="meta-label">Location</span>
-            <strong id="contact-location-val">Chennai, India</strong>
+        </div>
+        <div class="mini-info-card">
+          <span class="icon-badge">🔗</span>
+          <div>
+            <strong>Follow Me</strong>
+            <div class="social-row" style="margin-top:0.35rem;">
+              <a id="contact-github-card" class="social-icon sm" href="#" target="_blank" rel="noopener">GH</a>
+              <a id="contact-linkedin-card" class="social-icon sm" href="#" target="_blank" rel="noopener">in</a>
+              <a id="contact-email-card" class="social-icon sm" href="mailto:ndineshreddy1428@gmail.com">✉</a>
+            </div>
           </div>
         </div>
       </div>
-    </section>
 
-    <footer class="footer">
-      <span>© 2026 Dinesh Reddy Nuthanakalva</span>
-      <span>Obsidian &amp; Gold 3D Portfolio</span>
-    </footer>
+      <form id="contact-form" class="contact-form">
+        <div class="form-row-2">
+          <input name="name" required placeholder="Your Name" />
+          <input name="email" type="email" required placeholder="Your Email" />
+        </div>
+        <textarea name="message" rows="3" required placeholder="Your Message"></textarea>
+        <button type="submit" class="btn btn-primary" style="width:100%;">✈ Send Message →</button>
+      </form>
+    </section>
   </main>
+
+  <footer class="footer">
+    <div class="brand">
+      <span class="brand-badge">D</span>
+      <span class="brand-text">Dinesh</span>
+      <span class="footer-copy">© 2026 Dinesh Reddy. All rights reserved.</span>
+    </div>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+      <a href="#home" class="scroll-top-btn" aria-label="Back to top">↑</a>
+    </div>
+  </footer>
 
   <!-- Project Detail Modal -->
   <div id="project-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -244,8 +280,8 @@
       <p id="modal-desc" style="color:var(--muted);"></p>
       <div id="modal-tags" class="tags"></div>
       <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
-        <a id="modal-live" class="btn btn-sm" href="#" target="_blank" rel="noopener">Live / Preview ↗</a>
-        <a id="modal-repo" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <a id="modal-live" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Live / Preview ↗</a>
+        <a id="modal-repo" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">GitHub Repo ↗</a>
       </div>
     </div>
   </div>
@@ -280,7 +316,7 @@
         <button id="close-studio" class="btn btn-ghost btn-sm">Done</button>
       </div>
       <p style="font-size:0.84rem;color:var(--muted);">
-        Add or delete projects and certifications live. Click <strong>Export Updated data.js</strong> to save changes permanently into your codebase.
+        Add or delete projects and certifications live. Click <strong>Export Updated data.js</strong> to save changes permanently.
       </p>
 
       <div class="tabs">
@@ -289,7 +325,7 @@
       </div>
 
       <form id="form-project" class="form">
-        <label>Project Title <input name="title" required placeholder="e.g. Autonomous Code Reviewer" /></label>
+        <label>Project Title <input name="title" required placeholder="e.g. SmartCampus360" /></label>
         <label>Category <input name="category" placeholder="e.g. Agentic AI, Backend, NLP & Bots" /></label>
         <label>Year <input name="year" placeholder="2026" /></label>
         <label>Icon Emoji <input name="icon" placeholder="🚀" /></label>
@@ -297,7 +333,7 @@
         <label>Tech Stack (comma-separated) <input name="tags" placeholder="Java, Spring Boot, Gemini" /></label>
         <label>Live URL <input name="liveUrl" placeholder="https://..." /></label>
         <label>GitHub Repo URL <input name="repoUrl" placeholder="https://github.com/..." /></label>
-        <button type="submit" class="btn">Add Project</button>
+        <button type="submit" class="btn btn-primary">Add Project</button>
       </form>
 
       <form id="form-cert" class="form" style="display:none;">
@@ -310,18 +346,17 @@
         <label>Icon Emoji <input name="icon" placeholder="🏆" /></label>
         <label>Badge Accent Color
           <select name="accent">
-            <option value="#e2b76d">Champagne Gold</option>
-            <option value="#f6dca4">Warm Ivory</option>
-            <option value="#6366f1">Indigo</option>
-            <option value="#22d3ee">Cyan</option>
-            <option value="#10b981">Emerald</option>
+            <option value="#8b5cf6">Cosmic Violet</option>
+            <option value="#a855f7">Neon Purple</option>
+            <option value="#38bdf8">Sky Cyan</option>
+            <option value="#22c55e">Emerald</option>
           </select>
         </label>
-        <button type="submit" class="btn">Add Certification</button>
+        <button type="submit" class="btn btn-primary">Add Certification</button>
       </form>
 
       <div class="studio-actions">
-        <button id="export-data" class="btn btn-ghost">⬇ Export Updated data.js</button>
+        <button id="export-data" class="btn btn-outline">⬇ Export Updated data.js</button>
         <button id="reset-data" class="btn btn-ghost" style="color:#fca5a5;">Reset to data.js Defaults</button>
       </div>
     </aside>

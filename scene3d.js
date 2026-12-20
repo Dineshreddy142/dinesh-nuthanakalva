@@ -3,12 +3,12 @@ import * as THREE from "three";
 const VALID_MODES = new Set(["core", "grid", "warp", "matrix"]);
 
 const PALETTE = {
-  bg: 0x090807,
-  indigo: 0xe2b76d,
-  indigoSoft: 0xf6dca4,
-  indigoDeep: 0x1a1510,
-  cyan: 0xc99a4e,
-  violet: 0x8f6b32,
+  bg: 0x070612,
+  indigo: 0x8b5cf6,
+  indigoSoft: 0xc4b5fd,
+  indigoDeep: 0x1e1344,
+  cyan: 0xa855f7,
+  violet: 0x6366f1,
 };
 
 /**
