@@ -456,40 +456,66 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               {projects.map((proj) => (
                 <article
                   key={proj.id}
                   onClick={() => setSelectedProject(proj)}
-                  className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-violet-500/25 bg-[#0d0b20]/90 transition hover:-translate-y-1 hover:border-purple-400/70"
+                  className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b1120] transition hover:-translate-y-1 hover:border-teal-400/50"
                 >
-                  {proj.thumbnail_url ? (
-                    <img
-                      src={resolveAssetUrl(proj.thumbnail_url)}
-                      alt={proj.title}
-                      className="h-32 w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-32 items-center justify-center bg-gradient-to-br from-violet-700/40 via-indigo-900/60 to-[#0d0b20]">
-                      <Code2 className="h-9 w-9 text-violet-300/80" />
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-4">
-                    <h3 className="mb-1 text-base font-bold text-white group-hover:text-violet-300">{proj.title}</h3>
-                    <p className="mb-3 line-clamp-2 flex-1 text-xs text-slate-400">{proj.short_description}</p>
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {(proj.tech_stack || []).slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-200"
-                        >
-                          {tag}
+                  {/* Top Dark Preview Stage */}
+                  <div className="relative flex h-56 items-center justify-center bg-[#04060c] p-4">
+                    {proj.thumbnail_url ? (
+                      <img
+                        src={resolveAssetUrl(proj.thumbnail_url)}
+                        alt={proj.title}
+                        className="max-h-full max-w-full rounded-xl border border-slate-800 object-contain shadow-2xl"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full max-w-[210px] flex-col justify-between rounded-xl border border-slate-800/90 bg-[#0a0f1d] p-3.5 shadow-2xl">
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+                          <span className="truncate">{proj.title}</span>
+                          <span className="h-2 w-2 rounded-full bg-teal-400" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="h-2 w-3/4 rounded bg-slate-800" />
+                          <div className="h-2 w-1/2 rounded bg-slate-800/70" />
+                        </div>
+                        <div className="rounded-lg bg-gradient-to-r from-sky-500/80 to-teal-400/80 py-1.5 text-center text-[11px] font-semibold text-slate-950">
+                          Preview App
+                        </div>
+                      </div>
+                    )}
+
+                    {(proj.live_url || proj.github_url) && (
+                      <a
+                        href={proj.live_url || proj.github_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full border border-teal-400/45 bg-[#08131d]/90 px-3.5 py-1.5 text-xs font-medium text-teal-300 backdrop-blur-md transition hover:border-teal-300 hover:bg-teal-500/20"
+                      >
+                        Open live project <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Bottom Info Panel */}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <h3 className="text-lg font-semibold text-slate-100 group-hover:text-teal-300">
+                          {proj.title}
+                        </h3>
+                        <span className="text-xl font-light leading-none text-teal-400" aria-hidden="true">
+                          +
                         </span>
-                      ))}
+                      </div>
+                      <p className="mb-4 line-clamp-2 text-sm text-slate-400">{proj.short_description}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-violet-300">
-                      View Project <ExternalLink className="h-3 w-3" />
-                    </span>
+                    <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-teal-400">
+                      {(proj.tech_stack || []).join(" · ")}
+                    </div>
                   </div>
                 </article>
               ))}
