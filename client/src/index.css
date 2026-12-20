@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.bento-glass {
+  background: rgba(19, 16, 40, 0.72);
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.35);
+}
+
+.light .bento-glass {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(124, 58, 237, 0.18);
+  box-shadow: 0 10px 30px rgba(109, 40, 217, 0.08);
+}
+
+.cosmic-bg {
+  background-color: #070612;
+  background-image:
+    radial-gradient(circle at 52% 14%, rgba(139, 92, 246, 0.22), transparent 38%),
+    radial-gradient(circle at 10% 72%, rgba(109, 40, 217, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(168, 85, 247, 0.14), transparent 35%),
+    radial-gradient(rgba(139, 92, 246, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
+.light .cosmic-bg {
+  background-color: #f5f3ff;
+  background-image:
+    radial-gradient(circle at 52% 14%, rgba(139, 92, 246, 0.14), transparent 40%),
+    radial-gradient(circle at 10% 72%, rgba(168, 85, 247, 0.1), transparent 38%),
+    radial-gradient(rgba(124, 58, 237, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}

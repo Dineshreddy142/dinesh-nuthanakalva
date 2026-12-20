@@ -29,17 +29,10 @@
       <a href="#projects" class="nav-link" data-section="projects">Projects</a>
       <a href="#skills" class="nav-link" data-section="skills">Skills</a>
       <a href="#experience" class="nav-link" data-section="experience">Experience</a>
-      <a href="#certifications" class="nav-link" data-section="certifications">Certs</a>
       <a href="#contact" class="nav-link" data-section="contact">Contact</a>
     </nav>
 
     <div class="nav-actions">
-      <div class="scene-switcher" role="group" aria-label="3D Mode">
-        <button class="scene-btn active" data-mode="core">Core</button>
-        <button class="scene-btn" data-mode="grid">Grid</button>
-        <button class="scene-btn" data-mode="warp">Warp</button>
-        <button class="scene-btn" data-mode="matrix">Matrix</button>
-      </div>
       <button class="btn btn-ghost btn-sm" id="open-cmd" title="Command Palette (Ctrl+K)">⌘K</button>
       <button class="btn btn-ghost btn-sm" id="sound-toggle" aria-pressed="false" title="Toggle Audio">
         <span id="sound-icon">🔇</span>
@@ -47,6 +40,14 @@
       <button class="btn btn-primary btn-sm" id="open-studio">+ Manage</button>
     </div>
   </header>
+
+  <!-- Floating 3D Mode Switcher (bottom-left) -->
+  <div class="scene-switcher floating-scene-bar" role="group" aria-label="3D Mode">
+    <button class="scene-btn active" data-mode="core">Core</button>
+    <button class="scene-btn" data-mode="grid">Grid</button>
+    <button class="scene-btn" data-mode="warp">Warp</button>
+    <button class="scene-btn" data-mode="matrix">Matrix</button>
+  </div>
 
   <main class="container">
     <!-- 3-Column Bento Hero -->
