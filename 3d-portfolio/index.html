@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Portfolio — Dinesh Reddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <nav class="nav">
+    <div class="nav-brand" id="nav-brand">DINESH.3D</div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#certifications">Certifications</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" id="open-studio">+ Add / Manage</button>
+      <a class="btn btn-sm" id="contact-email" href="mailto:ndineshreddy1428@gmail.com">Hire Me ↗</a>
+    </div>
+  </nav>
+
+  <main class="content">
+    <!-- Hero -->
+    <section id="hero" class="section hero">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span id="availability-text">Open to opportunities</span>
+      </div>
+      <h1 id="hero-headline">Building Intelligent Systems &amp; Interactive 3D Web</h1>
+      <p id="hero-bio"></p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn">Explore Projects ↓</a>
+        <a href="#certifications" class="btn btn-ghost">View Certifications</a>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="section section-compact">
+      <div class="section-head">
+        <div>
+          <h2>Featured Projects</h2>
+          <p class="section-sub">Click any card for details, or use "+ Add / Manage" to add new ones.</p>
+        </div>
+        <div class="controls">
+          <input id="project-search" class="search-input" type="search" placeholder="Search projects or stack..." />
+          <div id="project-filters" class="filter-pills"></div>
+        </div>
+      </div>
+      <div id="projects-grid" class="grid"></div>
+    </section>
+
+    <!-- Certifications -->
+    <section id="certifications" class="section section-compact">
+      <div class="section-head">
+        <div>
+          <h2>Certifications</h2>
+          <p class="section-sub">Verified credentials, specializations, and technical badges.</p>
+        </div>
+        <div class="controls">
+          <input id="cert-search" class="search-input" type="search" placeholder="Search certifications..." />
+          <div id="cert-filters" class="filter-pills"></div>
+        </div>
+      </div>
+      <div id="certs-grid" class="grid"></div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section section-compact">
+      <div class="section-head">
+        <div>
+          <h2>Let’s Build Something</h2>
+          <p class="section-sub">Ready to collaborate on AI agents, scalable backends, or 3D web apps.</p>
+        </div>
+        <a href="mailto:ndineshreddy1428@gmail.com" class="btn">Send Email ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Project Detail Modal -->
+  <div id="project-modal" class="backdrop">
+    <div class="modal">
+      <div class="card-top">
+        <span id="modal-cat" class="card-cat"></span>
+        <button id="close-modal" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <h2 id="modal-title"></h2>
+      <p id="modal-desc" style="color:var(--muted);"></p>
+      <div id="modal-tags" class="tags"></div>
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+        <a id="modal-live" class="btn btn-sm" href="#" target="_blank" rel="noopener">Live Demo ↗</a>
+        <a id="modal-repo" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Source Code ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Studio Drawer (Easy Add Projects & Certifications) -->
+  <div id="studio-drawer" class="drawer-backdrop">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <h3>Portfolio Studio</h3>
+        <button id="close-studio" class="btn btn-ghost btn-sm">Done</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted);">
+        Add projects or certifications live. Export <code>data.js</code> anytime to save changes permanently into your codebase.
+      </p>
+
+      <div class="tabs">
+        <button id="tab-proj" class="tab-btn active">+ Project</button>
+        <button id="tab-cert" class="tab-btn">+ Certification</button>
+      </div>
+
+      <!-- Add Project Form -->
+      <form id="form-project" class="form">
+        <label>Project Title <input name="title" required placeholder="e.g. Autonomous Code Reviewer" /></label>
+        <label>Category <input name="category" placeholder="e.g. AI / Agents, Backend, 3D / Web" /></label>
+        <label>Year <input name="year" placeholder="2026" /></label>
+        <label>Description <textarea name="description" rows="3" required placeholder="What does it do?"></textarea></label>
+        <label>Tech Stack (comma-separated) <input name="tags" placeholder="Python, FastAPI, Three.js" /></label>
+        <label>Live URL <input name="liveUrl" placeholder="https://..." /></label>
+        <label>GitHub Repo URL <input name="repoUrl" placeholder="https://github.com/..." /></label>
+        <button type="submit" class="btn">Add Project</button>
+      </form>
+
+      <!-- Add Certification Form -->
+      <form id="form-cert" class="form" style="display:none;">
+        <label>Certification Title <input name="title" required placeholder="e.g. Google Cloud Architect" /></label>
+        <label>Issuer <input name="issuer" required placeholder="e.g. Google Cloud, AWS, Coursera" /></label>
+        <label>Year / Date <input name="date" placeholder="2026" /></label>
+        <label>Category <input name="category" placeholder="e.g. Cloud, AI / ML, DevOps" /></label>
+        <label>Credential ID <input name="credentialId" placeholder="Optional ID" /></label>
+        <label>Verification URL <input name="credentialUrl" placeholder="https://..." /></label>
+        <label>Badge Accent Color
+          <select name="accent">
+            <option value="#6366f1">Indigo</option>
+            <option value="#22d3ee">Cyan</option>
+            <option value="#f59e0b">Amber</option>
+            <option value="#10b981">Emerald</option>
+            <option value="#ec4899">Pink</option>
+          </select>
+        </label>
+        <button type="submit" class="btn">Add Certification</button>
+      </form>
+
+      <div class="studio-actions">
+        <button id="export-data" class="btn btn-ghost">⬇ Export Updated data.js</button>
+        <button id="reset-data" class="btn btn-ghost" style="color:#fca5a5;">Reset to data.js Defaults</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
