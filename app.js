@@ -19,7 +19,7 @@ function loadState() {
         certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [...DEFAULT_CERTS],
       };
     }
-  } catch (_) {}
+  } catch (_) { }
   return { projects: [...DEFAULT_PROJECTS], certifications: [...DEFAULT_CERTS] };
 }
 
@@ -72,7 +72,7 @@ const hudAudio = (() => {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) ctx = new AudioCtx();
     }
-    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => { });
   }
 
   function playTone(freq = 540, duration = 0.055, type = "sine", gainVal = 0.03) {
@@ -507,14 +507,14 @@ function initCommandPalette({ openIntroVideo, openStudio, copyEmail }) {
 
     list.innerHTML = filtered.length
       ? filtered
-          .map(
-            (c, i) => `
+        .map(
+          (c, i) => `
           <button class="cmd-item ${i === activeIdx ? "active" : ""}" data-cmd-idx="${i}" role="option" aria-selected="${i === activeIdx}">
             <span>${escapeHtml(c.label)}</span>
             <span class="cmd-item-tag">${escapeHtml(c.tag)}</span>
           </button>`
-          )
-          .join("")
+        )
+        .join("")
       : `<div style="padding:0.85rem;color:var(--muted);font-size:0.88rem;">No matching commands.</div>`;
 
     list.querySelectorAll(".cmd-item").forEach((item) => {
@@ -612,7 +612,7 @@ function initModalsAndStudio() {
   const openIntroVideo = () => {
     introVideo.src = PROFILE.introVideo;
     videoModal.classList.add("open");
-    introVideo.play().catch(() => {});
+    introVideo.play().catch(() => { });
   };
   const closeVideo = () => {
     introVideo.pause();

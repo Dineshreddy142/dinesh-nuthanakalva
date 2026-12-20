@@ -173,11 +173,10 @@ export default function HomePage() {
               <a
                 key={item.label}
                 href={item.href}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                  i === 0
-                    ? "bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-sm"
-                    : "text-slate-300 hover:text-white"
-                }`}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${i === 0
+                  ? "bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-sm"
+                  : "text-slate-300 hover:text-white"
+                  }`}
               >
                 {item.label}
               </a>
@@ -382,62 +381,60 @@ export default function HomePage() {
           </motion.div>
         </section>
 
-        {/* ROW 2: ABOUT ME + MY SKILLS */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div id="about" className="bento-glass grid grid-cols-1 items-center gap-5 rounded-2xl p-5 sm:grid-cols-12 lg:col-span-5">
-            <img
-              src={resolveAssetUrl(profile.avatar_url) || "/dinesh.png"}
-              alt={profile.full_name}
-              className="h-52 w-full rounded-xl border border-violet-500/25 object-cover object-top sm:col-span-5"
-            />
-            <div className="sm:col-span-7">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
-                  <User className="h-4 w-4" />
-                </span>
-                <h2 className="text-lg font-bold">About Me</h2>
-              </div>
-              <p className={`mb-3 text-sm leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
-                {profile.about_text}
-              </p>
-              {profile.career_interests && (
-                <p className="mb-3 text-xs text-violet-300">
-                  <strong>Interests:</strong> {profile.career_interests}
-                </p>
-              )}
-              <a
-                href="#experience"
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-purple-500 to-violet-600 px-4 py-1.5 text-xs font-semibold text-white"
-              >
-                Learn More <ArrowRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
-
-          <div id="skills" className="bento-glass rounded-2xl p-5 lg:col-span-7">
-            <div className="mb-4 flex items-center gap-2">
+        {/* SECTION 2: ABOUT ME */}
+        <section id="about" className="bento-glass grid grid-cols-1 items-center gap-6 rounded-2xl p-6 sm:grid-cols-12">
+          <img
+            src={resolveAssetUrl(profile.avatar_url) || "/dinesh.png"}
+            alt={profile.full_name}
+            className="h-56 w-full rounded-xl border border-violet-500/25 object-cover object-top sm:col-span-3"
+          />
+          <div className="sm:col-span-9">
+            <div className="mb-2 flex items-center gap-2">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
-                <Zap className="h-4 w-4" />
+                <User className="h-4 w-4" />
               </span>
-              <h2 className="text-lg font-bold">My Skills</h2>
+              <h2 className="text-xl font-bold">About Me</h2>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-              {skills.map((skill) => (
-                <div
-                  key={skill.id}
-                  className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-violet-500/20 bg-white/[0.03] p-3 text-center transition hover:-translate-y-1 hover:border-purple-400/60 hover:bg-violet-500/15"
-                >
-                  <SkillIcon name={skill.icon} className="h-6 w-6 text-violet-400 transition group-hover:scale-110" />
-                  <span className="text-xs font-semibold">{skill.name}</span>
-                </div>
-              ))}
-            </div>
+            <p className={`mb-3 text-sm leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
+              {profile.about_text}
+            </p>
+            {profile.career_interests && (
+              <p className="mb-4 text-xs text-violet-300">
+                <strong>Interests:</strong> {profile.career_interests}
+              </p>
+            )}
+            <a
+              href="#experience"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-purple-500 to-violet-600 px-4 py-1.5 text-xs font-semibold text-white"
+            >
+              Learn More <ArrowRight className="h-3.5 w-3.5" />
+            </a>
           </div>
         </section>
 
-        {/* ROW 3: MY PROJECTS + EXPERIENCE */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div id="projects" className="bento-glass rounded-2xl p-5 lg:col-span-8">
+        {/* SECTION 3: MY SKILLS */}
+        <section id="skills" className="bento-glass rounded-2xl p-6">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
+              <Zap className="h-4 w-4" />
+            </span>
+            <h2 className="text-xl font-bold">My Skills</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {skills.map((skill) => (
+              <div
+                key={skill.id}
+                className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-violet-500/20 bg-white/[0.03] p-3.5 text-center transition hover:-translate-y-1 hover:border-purple-400/60 hover:bg-violet-500/15"
+              >
+                <SkillIcon name={skill.icon} className="h-6 w-6 text-violet-400 transition group-hover:scale-110" />
+                <span className="text-xs font-semibold">{skill.name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 4: MY PROJECTS (Full Width) */}
+        <section id="projects" className="bento-glass rounded-2xl p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -494,112 +491,108 @@ export default function HomePage() {
                 </article>
               ))}
             </div>
+        </section>
+
+        {/* SECTION 5: EXPERIENCE (Full Width) */}
+        <section id="experience" className="bento-glass rounded-2xl p-6">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
+              <Briefcase className="h-4 w-4" />
+            </span>
+            <h2 className="text-xl font-bold">Experience</h2>
           </div>
 
-          <div id="experience" className="bento-glass rounded-2xl p-5 lg:col-span-4">
-            <div className="mb-4 flex items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
-                <Briefcase className="h-4 w-4" />
-              </span>
-              <h2 className="text-lg font-bold">Experience</h2>
-            </div>
-
-            <div className="space-y-4 border-l-2 border-violet-500/35 pl-4">
-              {experiences.map((exp) => (
-                <div key={exp.id} className="relative">
-                  <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#a855f7]" />
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold">{exp.position}</h3>
-                    <span className="shrink-0 rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] font-medium text-violet-200">
-                      {exp.is_current ? "Ongoing" : exp.end_date}
-                    </span>
-                  </div>
-                  <p className="text-xs font-medium text-violet-300">
-                    {exp.organization} · {exp.start_date} – {exp.is_current ? "Present" : exp.end_date}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">{exp.description}</p>
+          <div className="space-y-4 border-l-2 border-violet-500/35 pl-4">
+            {experiences.map((exp) => (
+              <div key={exp.id} className="relative">
+                <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#a855f7]" />
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-sm font-bold">{exp.position}</h3>
+                  <span className="shrink-0 rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] font-medium text-violet-200">
+                    {exp.is_current ? "Ongoing" : exp.end_date}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <p className="text-xs font-medium text-violet-300">
+                  {exp.organization} · {exp.start_date} – {exp.is_current ? "Present" : exp.end_date}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">{exp.description}</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* ROW 4: EDUCATION & CERTIFICATIONS */}
-        {(education.length > 0 || certifications.length > 0) && (
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {education.length > 0 && (
-              <div className="bento-glass rounded-2xl p-5 lg:col-span-5">
-                <div className="mb-4 flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
-                    <GraduationCap className="h-4 w-4" />
-                  </span>
-                  <h2 className="text-lg font-bold">Education</h2>
+        {/* SECTION 6: EDUCATION & CERTIFICATIONS (Stacked) */}
+        {education.length > 0 && (
+          <section className="bento-glass rounded-2xl p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
+                <GraduationCap className="h-4 w-4" />
+              </span>
+              <h2 className="text-xl font-bold">Education</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {education.map((edu) => (
+                <div key={edu.id} className="rounded-xl border border-violet-500/20 bg-white/[0.03] p-4">
+                  <div className="flex justify-between gap-2">
+                    <strong className="text-sm">{edu.degree}</strong>
+                    <span className="text-xs text-violet-300">
+                      {edu.start_year}–{edu.end_year}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    {edu.institution} {edu.grade ? `· ${edu.grade}` : ""}
+                  </p>
                 </div>
-                <div className="space-y-3">
-                  {education.map((edu) => (
-                    <div key={edu.id} className="rounded-xl border border-violet-500/20 bg-white/[0.03] p-3.5">
-                      <div className="flex justify-between gap-2">
-                        <strong className="text-sm">{edu.degree}</strong>
-                        <span className="text-xs text-violet-300">
-                          {edu.start_year}–{edu.end_year}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400">
-                        {edu.institution} {edu.grade ? `· ${edu.grade}` : ""}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              ))}
+            </div>
+          </section>
+        )}
 
-            {certifications.length > 0 && (
-              <div className={`bento-glass rounded-2xl p-5 ${education.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}`}>
-                <div className="mb-4 flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
-                    <Award className="h-4 w-4" />
-                  </span>
-                  <h2 className="text-lg font-bold">Certifications</h2>
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {certifications.map((cert) => (
-                    <div key={cert.id} className="flex flex-col justify-between overflow-hidden rounded-xl border border-violet-500/20 bg-white/[0.03] p-3.5">
-                      <div>
-                        {cert.file_url && cert.file_type !== "pdf" ? (
-                          <a href={resolveAssetUrl(cert.file_url)} target="_blank" rel="noreferrer" className="mb-3 block overflow-hidden rounded-lg border border-violet-500/20 bg-[#04060c]">
-                            <img
-                              src={resolveAssetUrl(cert.file_url)}
-                              alt={cert.name}
-                              className="h-36 w-full object-cover transition hover:scale-105"
-                            />
-                          </a>
-                        ) : (
-                          <div className="mb-3 flex h-28 items-center justify-center rounded-lg border border-violet-500/15 bg-[#070612] text-violet-300">
-                            <Award className="h-8 w-8 opacity-75" />
-                          </div>
-                        )}
-                        <strong className="text-sm">{cert.name}</strong>
-                        <p className="mt-0.5 text-xs text-slate-400">
-                          {cert.organization} · {cert.issue_date}
-                        </p>
+        {certifications.length > 0 && (
+          <section className="bento-glass rounded-2xl p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
+                <Award className="h-4 w-4" />
+              </span>
+              <h2 className="text-xl font-bold">Certifications</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {certifications.map((cert) => (
+                <div key={cert.id} className="flex flex-col justify-between overflow-hidden rounded-xl border border-violet-500/20 bg-white/[0.03] p-3.5">
+                  <div>
+                    {cert.file_url && cert.file_type !== "pdf" ? (
+                      <a href={resolveAssetUrl(cert.file_url)} target="_blank" rel="noreferrer" className="mb-3 block overflow-hidden rounded-lg border border-violet-500/20 bg-[#04060c]">
+                        <img
+                          src={resolveAssetUrl(cert.file_url)}
+                          alt={cert.name}
+                          className="h-36 w-full object-cover transition hover:scale-105"
+                        />
+                      </a>
+                    ) : (
+                      <div className="mb-3 flex h-28 items-center justify-center rounded-lg border border-violet-500/15 bg-[#070612] text-violet-300">
+                        <Award className="h-8 w-8 opacity-75" />
                       </div>
-                      <div className="mt-3 flex gap-3 text-xs font-semibold text-violet-300">
-                        {cert.file_url && (
-                          <a href={resolveAssetUrl(cert.file_url)} target="_blank" rel="noreferrer" className="hover:underline">
-                            {cert.file_type === "pdf" ? "Open PDF ↗" : "View Certificate ↗"}
-                          </a>
-                        )}
-                        {cert.credential_url && cert.credential_url !== "#" && (
-                          <a href={cert.credential_url} target="_blank" rel="noreferrer" className="hover:underline">
-                            Verify ↗
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    )}
+                    <strong className="text-sm">{cert.name}</strong>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      {cert.organization} · {cert.issue_date}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex gap-3 text-xs font-semibold text-violet-300">
+                    {cert.file_url && (
+                      <a href={resolveAssetUrl(cert.file_url)} target="_blank" rel="noreferrer" className="hover:underline">
+                        {cert.file_type === "pdf" ? "Open PDF ↗" : "View Certificate ↗"}
+                      </a>
+                    )}
+                    {cert.credential_url && cert.credential_url !== "#" && (
+                      <a href={cert.credential_url} target="_blank" rel="noreferrer" className="hover:underline">
+                        Verify ↗
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
           </section>
         )}
 
