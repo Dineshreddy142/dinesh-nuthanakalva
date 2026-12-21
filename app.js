@@ -251,10 +251,18 @@ function renderSkillsMatrix() {
   const filtered = state.skills.filter((s) => skillFilter === "All" || s.category === skillFilter);
 
   const grid = document.getElementById("skills-grid");
+  const getSkillIcon = (s) => {
+    const n = `${s.name} ${s.category}`.toLowerCase();
+    if (/(ai|gemini|nlp|agent)/.test(n)) return "#Cpu";
+    if (/(python|sql|mysql|jdbc|maven|java|spring|node|backend)/.test(n)) return "#Terminal";
+    return "#CodeXml";
+  };
+
   grid.innerHTML = filtered
     .map(
       (s) => `
       <div class="skill-node">
+        <span class="skill-icon-wrap"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><use href="${getSkillIcon(s)}"/></svg></span>
         <span class="skill-node-cat">${escapeHtml(s.category)}</span>
         <span class="skill-node-name">${escapeHtml(s.name)}</span>
         ${
@@ -323,13 +331,14 @@ function renderStaticSections() {
   const expWrap = document.getElementById("exp-container");
   expWrap.innerHTML = EXPERIENCE.map(
     (e) => `
-    <div class="exp-item">
+    <div class="exp-item exp-card-inner">
       <div class="exp-item-head">
         <strong>${escapeHtml(e.role)}</strong>
         <span class="exp-badge">${escapeHtml(e.badge)}</span>
       </div>
       <div class="exp-company">${escapeHtml(e.company)} · ${escapeHtml(e.period)}</div>
       <ul class="exp-highlights">${e.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
+      ${e.tags?.length ? `<div class="tags" style="margin-top:0.75rem;">${e.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
     </div>`
   ).join("");
 
@@ -387,6 +396,7 @@ function renderProjects() {
       <article class="project-tile" data-project-id="${escapeHtml(p.id)}">
         ${galleries.has(p.id) ? `
           <a class="gallery-preview" href="${hasLive ? liveHref : "#"}" ${hasLive ? 'target="_blank" rel="noopener"' : ""} aria-label="Open ${escapeHtml(p.title)}">
+            ${hasLive ? `<span class="live-dot-badge"><span class="live-dot-pulse"></span> LIVE</span>` : ""}
             <img src="${galleries.get(p.id)[0][1]}" loading="lazy" alt="${escapeHtml(p.title)} preview">
             <span>${hasLive ? "Open live website ↗" : "View website preview ↗"}</span>
           </a>
