@@ -73,8 +73,6 @@ export const PROJECTS = [
     description:
       "Designed intelligent workflow systems that automate business operations using AI models, APIs, and workflow orchestration tools like n8n and Google Gemini.",
     tags: ["n8n", "Google Gemini", "Agentic AI", "REST APIs"],
-    liveUrl: "https://github.com/dinesh-nuthanakalva/ai-workflow-automation",
-    repoUrl: "https://github.com/dinesh-nuthanakalva/ai-workflow-automation",
   },
   {
     id: "proj-2",
@@ -86,8 +84,6 @@ export const PROJECTS = [
     description:
       "Built intelligent task management with automated status tracking, semantic duplicate detection, and real-time Telegram Bot notifications powered by NLP.",
     tags: ["Telegram Bot", "Google Sheets", "NLP", "Automation"],
-    liveUrl: "https://github.com/dinesh-nuthanakalva/smart-task-manager",
-    repoUrl: "https://github.com/dinesh-nuthanakalva/smart-task-manager",
   },
   {
     id: "proj-3",
@@ -99,8 +95,6 @@ export const PROJECTS = [
     description:
       "Developing scalable RESTful APIs using Java and Spring Boot following industry-standard design principles, JDBC for data persistence, and Maven for build management.",
     tags: ["Java", "Spring Boot", "JDBC", "Maven", "SQL"],
-    liveUrl: "https://github.com/dinesh-nuthanakalva/backend-api-java",
-    repoUrl: "https://github.com/dinesh-nuthanakalva/backend-api-java",
   },
   {
     id: "proj-4",
@@ -112,8 +106,6 @@ export const PROJECTS = [
     description:
       "Building AI assistants capable of autonomously interacting with business applications, websites, and workflow platforms using large language models.",
     tags: ["Agentic AI", "LLMs", "Google Gemini", "Python"],
-    liveUrl: "https://github.com/dinesh-nuthanakalva/ai-agent-systems",
-    repoUrl: "https://github.com/dinesh-nuthanakalva/ai-agent-systems",
   },
 ];
 

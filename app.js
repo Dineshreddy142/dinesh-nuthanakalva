@@ -1,4 +1,4 @@
-import { init3DScene } from "./scene3d.js";
+import "./sky.js";
 import {
   PROFILE,
   SKILLS,
@@ -98,7 +98,7 @@ const hudAudio = (() => {
     const btn = document.getElementById("sound-toggle");
     const icon = document.getElementById("sound-icon");
     btn.setAttribute("aria-pressed", String(enabled));
-    icon.textContent = enabled ? "🔊" : "🔇";
+    icon.querySelector("use").setAttribute("href", enabled ? "#Volume2" : "#VolumeX");
     if (enabled) playTone(660, 0.08, "triangle", 0.04);
     showToast(enabled ? "Audio Enabled" : "Audio Muted");
   }
@@ -113,9 +113,16 @@ const hudAudio = (() => {
 /* ============================================================
    2. THREE.JS SCENE INTERFACE (scene3d.js)
 ============================================================ */
-const sceneApi = init3DScene(document.getElementById("bg-canvas"));
+let sceneApi;
 
-function setSceneMode(mode) {
+async function setSceneMode(mode) {
+  try {
+    const { init3DScene } = await import("./scene3d.js");
+    sceneApi ??= init3DScene(document.getElementById("bg-canvas"));
+  } catch {
+    showToast("3D backgrounds need WebGL and an internet connection.");
+    return;
+  }
   document.querySelectorAll(".scene-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   });
@@ -154,31 +161,6 @@ function initCursorAndScroll() {
     const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
     bar.style.width = `${(window.scrollY / max) * 100}%`;
   });
-}
-
-function initRoleTyping() {
-  const target = document.getElementById("role-typing");
-  const roles = PROFILE.roles;
-  let rIdx = 0;
-  let cIdx = 0;
-  let deleting = false;
-
-  function tick() {
-    const current = roles[rIdx];
-    target.textContent = deleting ? current.slice(0, cIdx--) : current.slice(0, cIdx++);
-    let delay = deleting ? 45 : 85;
-    if (!deleting && cIdx > current.length) {
-      deleting = true;
-      delay = 1400;
-    } else if (deleting && cIdx < 0) {
-      deleting = false;
-      rIdx = (rIdx + 1) % roles.length;
-      cIdx = 0;
-      delay = 300;
-    }
-    setTimeout(tick, delay);
-  }
-  tick();
 }
 
 function attachTilt(el, strength = 12) {
@@ -256,20 +238,17 @@ function updateStats() {
 
 function renderStaticSections() {
   document.getElementById("nav-brand").textContent = "Dinesh";
-  document.getElementById("hero-desc").textContent = PROFILE.bio;
   document.getElementById("hero-photo").src = PROFILE.photo;
   document.getElementById("hero-photo").alt = PROFILE.name;
   document.getElementById("hero-github").href = PROFILE.github;
   document.getElementById("hero-linkedin").href = PROFILE.linkedin;
   document.getElementById("hero-email").href = `mailto:${PROFILE.email}`;
 
-  attachTilt(document.getElementById("hero-photo-card"), 14);
 
   // Quick Info
   document.getElementById("meta-education").textContent = PROFILE.education;
   document.getElementById("meta-spec").textContent = PROFILE.specialization;
   document.getElementById("meta-location").textContent = PROFILE.location;
-  document.getElementById("quick-email").textContent = PROFILE.email;
   document.getElementById("availability-text").textContent = PROFILE.availability;
 
   // About
@@ -352,7 +331,7 @@ function renderProjects() {
             </div>
             <div class="mini-app-cta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
           </div>
-          <a class="live-pill-btn" href="${safeUrl(p.liveUrl || p.repoUrl)}" target="_blank" rel="noopener">Open live project ↗</a>
+          <button class="live-pill-btn" aria-label="Details for ${escapeHtml(p.title)}">Project details ↗</button>
         </div>
         <div class="project-tile-body">
           <div class="project-title-plus">
@@ -367,12 +346,7 @@ function renderProjects() {
     )
     .join("");
 
-  grid.querySelectorAll(".live-pill-btn").forEach((a) => {
-    a.addEventListener("click", (e) => e.stopPropagation());
-  });
-
   grid.querySelectorAll(".project-tile").forEach((tile) => {
-    attachTilt(tile, 12);
     tile.addEventListener("click", () => {
       hudAudio.click();
       openProjectModal(tile.dataset.projectId);
@@ -429,12 +403,7 @@ function renderCertifications() {
     .map(
       (c) => `
       <article class="card">
-        <div class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}" title="${c.imageUrl ? "Click to enlarge certificate" : "No image uploaded yet"}">
-          ${c.imageUrl
-          ? `<img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" />`
-          : `<div class="cert-thumb-placeholder"><span style="font-size:2rem;">${escapeHtml(c.icon || "🏆")}</span><span>Upload image in + Add Cert</span></div>`
-        }
-        </div>
+        ${c.imageUrl ? `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" /></button>` : ""}
         <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#8b5cf6")}"></div>
         <div class="card-top">
           <span class="card-cat">${escapeHtml(c.category)}</span>
@@ -448,7 +417,7 @@ function renderCertifications() {
         <div class="card-footer">
           ${c.imageUrl
           ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">View Certificate ↗</button>`
-          : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
+          : safeUrl(c.credentialUrl) === "#" ? "" : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
         }
           ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}" title="Delete certification">🗑 Delete</button>` : ""}
         </div>
@@ -604,8 +573,14 @@ function openProjectModal(id) {
   document.getElementById("modal-title").textContent = `${proj.icon || "🚀"} ${proj.title}`;
   document.getElementById("modal-desc").textContent = proj.description;
   document.getElementById("modal-tags").innerHTML = proj.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
-  document.getElementById("modal-live").href = safeUrl(proj.liveUrl);
-  document.getElementById("modal-repo").href = safeUrl(proj.repoUrl);
+  for (const [id, url] of [["modal-live", proj.liveUrl === proj.repoUrl ? "" : proj.liveUrl], ["modal-repo", proj.repoUrl]]) {
+    const link = document.getElementById(id);
+    // Older locally saved projects still contain the retired GitHub account.
+    const valid = safeUrl(url) !== "#" && !url.startsWith("https://github.com/dinesh-nuthanakalva/");
+    link.hidden = !valid && id === "modal-live";
+    link.href = valid ? url : PROFILE.github;
+    if (id === "modal-repo") link.textContent = valid ? "Repository ↗" : "GitHub profile ↗";
+  }
   document.getElementById("project-modal").classList.add("open");
 }
 
@@ -639,8 +614,13 @@ function initModalsAndStudio() {
     if (e.target === videoModal) closeVideo();
   });
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText(PROFILE.email).then(() => showToast("Email copied to clipboard!"));
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      showToast("Email copied to clipboard!");
+    } catch {
+      prompt("Copy email address", PROFILE.email);
+    }
   };
   document.getElementById("copy-email-btn").addEventListener("click", copyEmail);
 
@@ -654,7 +634,6 @@ function initModalsAndStudio() {
     const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
     const body = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-    e.target.reset();
     showToast("Opening your email client...");
   });
 
@@ -674,7 +653,8 @@ function initModalsAndStudio() {
   };
 
   const openStudio = (tab = "proj") => {
-    editMode = true;
+    if (!editMode) toggleOwnerMode();
+    if (!editMode) return;
     switchStudioTab(tab);
     renderProjects();
     renderCertifications();
@@ -826,19 +806,20 @@ function initNavScrollSpy() {
     .map((l) => document.getElementById(l.dataset.section))
     .filter(Boolean);
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          links.forEach((l) => l.classList.toggle("active", l.dataset.section === id));
-        }
-      });
-    },
-    { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
-  );
-
-  sections.forEach((sec) => observer.observe(sec));
+  function updateNavigation() {
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atEnd ? sections.at(-1) :
+      sections.filter(section => section.getBoundingClientRect().top <= innerHeight * 0.35).at(-1) || sections[0];
+    links.forEach(link => {
+      const active = link.dataset.section === current.id;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", updateNavigation, { passive: true });
+  window.addEventListener("resize", updateNavigation);
+  updateNavigation();
 }
 
 document.getElementById("project-search").addEventListener("input", (e) => {
@@ -855,7 +836,22 @@ initSceneControls();
 initCursorAndScroll();
 initNavScrollSpy();
 renderStaticSections();
-initRoleTyping();
+
 renderProjects();
 renderCertifications();
 initModalsAndStudio();
+
+const menu = document.querySelector("#menu");
+const nav = document.querySelector(".nav-pill");
+function toggleMenu(open) {
+  nav.classList.toggle("expanded", open);
+  menu.setAttribute("aria-expanded", String(open));
+}
+document.addEventListener("click", event => toggleMenu(menu.contains(event.target) && !nav.classList.contains("expanded")));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") toggleMenu(false);
+  if (event.target.id === "copy-email-btn" && ["Enter", " "].includes(event.key)) {
+    event.preventDefault();
+    event.target.click();
+  }
+});
