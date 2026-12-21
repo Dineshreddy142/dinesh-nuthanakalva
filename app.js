@@ -7,7 +7,7 @@ import {
   CERTIFICATIONS as DEFAULT_CERTS,
 } from "./data.js";
 
-const STORAGE_KEY = "dinesh_3d_portfolio_v5";
+const STORAGE_KEY = "dinesh_3d_portfolio_v6";
 
 const SKILL_CATEGORY_MAP = {
   "Agentic AI": "AI & Agents",

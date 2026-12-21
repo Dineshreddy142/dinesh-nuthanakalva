@@ -73,6 +73,7 @@ export const PROJECTS = [
     description:
       "I built a university management system with separate dashboards for students, faculty, and administrators. Students can check grades and attendance, faculty can manage exams, and administrators can track fees, housing, and placements.",
     tags: ["React", "Node.js", "Express", "MySQL", "University ERP"],
+    liveUrl: "https://smartcampus360.systems/",
     repoUrl: "https://github.com/Dineshreddy142",
   },
   {
