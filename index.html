@@ -122,7 +122,10 @@
             <span class="icon-badge">⚡</span>
             <h2>My Skills</h2>
           </div>
-          <div id="skill-filters" class="filter-pills"></div>
+          <div class="controls">
+            <div id="skill-filters" class="filter-pills"></div>
+            <button id="quick-add-skill" class="btn btn-primary btn-sm owner-only">+ Add Skill</button>
+          </div>
         </div>
         <div id="skills-grid" class="skills-tile-grid"></div>
       </div>
@@ -241,6 +244,17 @@
   </footer>
 
   <!-- Project Detail Modal -->
+  <dialog id="gallery-dialog" aria-labelledby="gallery-title">
+    <form method="dialog">
+      <strong id="gallery-title"></strong>
+      <button type="button" data-screen aria-pressed="true">Dashboard</button>
+      <button type="button" data-screen aria-pressed="false">Sign in</button>
+      <button aria-label="Close preview">✕</button>
+    </form>
+    <img alt="Website preview">
+    <small>Website screenshots · Sample data</small>
+  </dialog>
+
   <div id="project-modal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="card-top">
@@ -304,7 +318,8 @@
 
       <div class="tabs">
         <button id="tab-proj" class="tab-btn active">+ Project</button>
-        <button id="tab-cert" class="tab-btn">+ Certification</button>
+        <button id="tab-cert" class="tab-btn">+ Cert</button>
+        <button id="tab-skill" class="tab-btn">+ Skill</button>
       </div>
 
       <form id="form-project" class="form">
@@ -338,6 +353,22 @@
           </select>
         </label>
         <button type="submit" class="btn btn-primary">Add Certification</button>
+      </form>
+
+      <form id="form-skill" class="form" style="display:none;">
+        <label>Skill Name <input name="name" required placeholder="e.g. Docker, TypeScript, React" /></label>
+        <label>Category
+          <input name="category" list="skill-cat-list" placeholder="e.g. AI & Agents, Backend, Automation, Frontend" />
+          <datalist id="skill-cat-list">
+            <option value="AI & Agents" />
+            <option value="Backend" />
+            <option value="Automation" />
+            <option value="Frontend" />
+            <option value="Database" />
+            <option value="Tools" />
+          </datalist>
+        </label>
+        <button type="submit" id="skill-submit-btn" class="btn btn-primary">Add Skill</button>
       </form>
 
       <div class="studio-actions">

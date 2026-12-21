@@ -9,18 +9,38 @@ import {
 
 const STORAGE_KEY = "dinesh_3d_portfolio_v2";
 
+const galleries = new Map([
+  ["job-portal", [["Home", "portal-home.jpg"], ["Job listings", "portal-jobs.jpg"]]],
+  ["smartcampus360", [["Dashboard", "dashboard.jpg"], ["Sign in", "campus.jpg"]]],
+]);
+
 function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
+      // Add the new project once without restoring projects removed in Studio.
+      if (Array.isArray(parsed.projects)) {
+        const additions = DEFAULT_PROJECTS.filter(project =>
+          galleries.has(project.id) &&
+          !parsed.includedProjects?.includes(project.id) &&
+          !(project.id === "smartcampus360" && parsed.campusIncluded) &&
+          !parsed.projects.some(p => p.id === project.id || p.title?.trim().toLowerCase() === project.title.toLowerCase())
+        );
+        parsed.projects.unshift(...additions);
+      }
       return {
         projects: Array.isArray(parsed.projects) ? parsed.projects : [...DEFAULT_PROJECTS],
         certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [...DEFAULT_CERTS],
+        skills: Array.isArray(parsed.skills) ? normalizeSkills(parsed.skills) : normalizeSkills(SKILLS),
       };
     }
   } catch (_) { }
-  return { projects: [...DEFAULT_PROJECTS], certifications: [...DEFAULT_CERTS] };
+  return {
+    projects: [...DEFAULT_PROJECTS],
+    certifications: [...DEFAULT_CERTS],
+    skills: normalizeSkills(SKILLS),
+  };
 }
 
 let state = loadState();
@@ -32,7 +52,7 @@ let skillFilter = "All";
 let editMode = false;
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, includedProjects: [...galleries.keys()] }));
 }
 
 function escapeHtml(value) {
@@ -195,11 +215,21 @@ const SKILL_CATEGORY_MAP = {
   "Workflow Automation": "Automation",
 };
 
+function normalizeSkills(list) {
+  return (list || []).map((s, idx) =>
+    typeof s === "string"
+      ? { id: `skill-${idx}-${s.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: s, category: SKILL_CATEGORY_MAP[s] || "Core" }
+      : { id: s.id || `skill-${idx}`, name: s.name, category: s.category || "Core" }
+  );
+}
+
 function renderSkillsMatrix() {
-  const categories = ["All", "AI & Agents", "Backend", "Automation"];
+  const categories = ["All", ...new Set(state.skills.map((s) => s.category))];
+  if (!categories.includes(skillFilter)) skillFilter = "All";
+
   const filtersEl = document.getElementById("skill-filters");
   filtersEl.innerHTML = categories
-    .map((cat) => `<button class="pill ${cat === skillFilter ? "active" : ""}" data-skill-cat="${cat}">${cat}</button>`)
+    .map((cat) => `<button class="pill ${cat === skillFilter ? "active" : ""}" data-skill-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
     .join("");
 
   filtersEl.querySelectorAll(".pill").forEach((btn) => {
@@ -210,24 +240,48 @@ function renderSkillsMatrix() {
     });
   });
 
-  const filtered = SKILLS.filter((skill) => {
-    const cat = SKILL_CATEGORY_MAP[skill] || "Core";
-    return skillFilter === "All" || cat === skillFilter;
-  });
+  const filtered = state.skills.filter((s) => skillFilter === "All" || s.category === skillFilter);
 
   const grid = document.getElementById("skills-grid");
   grid.innerHTML = filtered
-    .map((skill) => {
-      const cat = SKILL_CATEGORY_MAP[skill] || "Core";
-      return `
-        <div class="skill-node">
-          <span class="skill-node-cat">${escapeHtml(cat)}</span>
-          <span class="skill-node-name">${escapeHtml(skill)}</span>
-        </div>`;
-    })
+    .map(
+      (s) => `
+      <div class="skill-node">
+        <span class="skill-node-cat">${escapeHtml(s.category)}</span>
+        <span class="skill-node-name">${escapeHtml(s.name)}</span>
+        ${
+          editMode
+            ? `<div class="skill-actions">
+                <button class="skill-edit-btn" data-edit-skill="${escapeHtml(s.id)}" title="Edit skill">✎</button>
+                <button class="delete-btn" data-del-skill="${escapeHtml(s.id)}" title="Delete skill">🗑</button>
+              </div>`
+            : ""
+        }
+      </div>`
+    )
     .join("");
 
   grid.querySelectorAll(".skill-node").forEach((node) => attachTilt(node, 12));
+
+  grid.querySelectorAll("[data-del-skill]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const target = state.skills.find((s) => s.id === btn.dataset.delSkill);
+      if (!confirm(`Delete skill "${target?.name || "this skill"}"?`)) return;
+      state.skills = state.skills.filter((s) => s.id !== btn.dataset.delSkill);
+      saveState();
+      renderSkillsMatrix();
+      showToast("Skill deleted");
+    });
+  });
+
+  grid.querySelectorAll("[data-edit-skill]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const target = state.skills.find((s) => s.id === btn.dataset.editSkill);
+      if (target && window.__openSkillEditor) window.__openSkillEditor(target);
+    });
+  });
 }
 
 function updateStats() {
@@ -320,7 +374,12 @@ function renderProjects() {
     .map(
       (p) => `
       <article class="project-tile" data-project-id="${escapeHtml(p.id)}">
-        <div class="project-stage-preview">
+        ${galleries.has(p.id) ? `
+          <button class="gallery-preview" aria-label="Preview ${escapeHtml(p.title)}">
+            <img src="${galleries.get(p.id)[0][1]}" loading="lazy" alt="${escapeHtml(p.title)} with sample data">
+            <span>View website preview ↗</span>
+          </button>
+        ` : `<div class="project-stage-preview">
           <div class="project-mini-app">
             <div class="mini-app-top">
               <span>${escapeHtml(p.icon || "🚀")} ${escapeHtml(p.title)}</span>
@@ -332,7 +391,7 @@ function renderProjects() {
             <div class="mini-app-cta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
           </div>
           <button class="live-pill-btn" aria-label="Details for ${escapeHtml(p.title)}">Project details ↗</button>
-        </div>
+        </div>`}
         <div class="project-tile-body">
           <div class="project-title-plus">
             <h3>${escapeHtml(p.title)}</h3>
@@ -340,6 +399,7 @@ function renderProjects() {
           </div>
           <p>${escapeHtml(p.description)}</p>
           <div class="project-stack-mono">${p.tags.map((t) => escapeHtml(t).toUpperCase()).join(" · ")}</div>
+          ${p.id === "job-portal" && safeUrl(p.repoUrl) !== "#" ? `<a href="${safeUrl(p.repoUrl)}" class="btn btn-outline btn-sm project-source" target="_blank" rel="noopener">View code on GitHub ↗</a>` : ""}
           ${editMode ? `<div class="tile-footer"><button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button></div>` : ""}
         </div>
       </article>`
@@ -347,9 +407,14 @@ function renderProjects() {
     .join("");
 
   grid.querySelectorAll(".project-tile").forEach((tile) => {
-    tile.addEventListener("click", () => {
+    tile.addEventListener("click", event => {
+      if (event.target.closest("a")) return;
       hudAudio.click();
-      openProjectModal(tile.dataset.projectId);
+      if (galleries.has(tile.dataset.projectId)) {
+        openGallery(tile.dataset.projectId);
+      } else {
+        openProjectModal(tile.dataset.projectId);
+      }
     });
   });
 
@@ -580,6 +645,7 @@ function openProjectModal(id) {
     link.hidden = !valid && id === "modal-live";
     link.href = valid ? url : PROFILE.github;
     if (id === "modal-repo") link.textContent = valid ? "Repository ↗" : "GitHub profile ↗";
+
   }
   document.getElementById("project-modal").classList.add("open");
 }
@@ -641,24 +707,42 @@ function initModalsAndStudio() {
   const drawer = document.getElementById("studio-drawer");
   const tabProj = document.getElementById("tab-proj");
   const tabCert = document.getElementById("tab-cert");
+  const tabSkill = document.getElementById("tab-skill");
   const formProj = document.getElementById("form-project");
   const formCert = document.getElementById("form-cert");
+  const formSkill = document.getElementById("form-skill");
+  let editingSkillId = null;
 
   const switchStudioTab = (tab) => {
-    const isProj = tab !== "cert";
-    tabProj.classList.toggle("active", isProj);
-    tabCert.classList.toggle("active", !isProj);
-    formProj.style.display = isProj ? "flex" : "none";
-    formCert.style.display = isProj ? "none" : "flex";
+    const active = tab === "cert" || tab === "skill" ? tab : "proj";
+    tabProj.classList.toggle("active", active === "proj");
+    tabCert.classList.toggle("active", active === "cert");
+    tabSkill.classList.toggle("active", active === "skill");
+    formProj.style.display = active === "proj" ? "flex" : "none";
+    formCert.style.display = active === "cert" ? "flex" : "none";
+    formSkill.style.display = active === "skill" ? "flex" : "none";
   };
 
   const openStudio = (tab = "proj") => {
     if (!editMode) toggleOwnerMode();
     if (!editMode) return;
+    if (tab === "skill" && !editingSkillId) {
+      formSkill.reset();
+      document.getElementById("skill-submit-btn").textContent = "Add Skill";
+    }
     switchStudioTab(tab);
+    renderSkillsMatrix();
     renderProjects();
     renderCertifications();
     drawer.classList.add("open");
+  };
+
+  window.__openSkillEditor = (skill) => {
+    editingSkillId = skill.id;
+    formSkill.elements.name.value = skill.name;
+    formSkill.elements.category.value = skill.category;
+    document.getElementById("skill-submit-btn").textContent = "Update Skill";
+    openStudio("skill");
   };
 
   const closeStudio = () => {
@@ -671,6 +755,7 @@ function initModalsAndStudio() {
       document.body.classList.remove("owner-unlocked");
       document.getElementById("owner-lock-btn").textContent = "🔒";
       closeStudio();
+      renderSkillsMatrix();
       renderProjects();
       renderCertifications();
       showToast("Owner Mode locked");
@@ -685,9 +770,10 @@ function initModalsAndStudio() {
     editMode = true;
     document.body.classList.add("owner-unlocked");
     document.getElementById("owner-lock-btn").textContent = "🔓";
+    renderSkillsMatrix();
     renderProjects();
     renderCertifications();
-    showToast("Owner Mode unlocked! Add & Delete enabled.");
+    showToast("Owner Mode unlocked! Add, Edit & Delete enabled.");
   }
 
   document.getElementById("owner-lock-btn").addEventListener("click", toggleOwnerMode);
@@ -701,6 +787,10 @@ function initModalsAndStudio() {
   document.getElementById("open-studio").addEventListener("click", () => openStudio("proj"));
   document.getElementById("quick-add-project").addEventListener("click", () => openStudio("proj"));
   document.getElementById("quick-add-cert").addEventListener("click", () => openStudio("cert"));
+  document.getElementById("quick-add-skill").addEventListener("click", () => {
+    editingSkillId = null;
+    openStudio("skill");
+  });
   document.getElementById("close-studio").addEventListener("click", closeStudio);
   drawer.addEventListener("click", (e) => {
     if (e.target === drawer) closeStudio();
@@ -708,6 +798,33 @@ function initModalsAndStudio() {
 
   tabProj.addEventListener("click", () => switchStudioTab("proj"));
   tabCert.addEventListener("click", () => switchStudioTab("cert"));
+  tabSkill.addEventListener("click", () => {
+    editingSkillId = null;
+    formSkill.reset();
+    document.getElementById("skill-submit-btn").textContent = "Add Skill";
+    switchStudioTab("skill");
+  });
+
+  formSkill.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(formSkill);
+    const name = fd.get("name").trim();
+    const category = fd.get("category").trim() || "Core";
+    if (!name) return;
+
+    if (editingSkillId) {
+      state.skills = state.skills.map((s) => (s.id === editingSkillId ? { ...s, name, category } : s));
+      editingSkillId = null;
+      document.getElementById("skill-submit-btn").textContent = "Add Skill";
+      showToast("Skill updated!");
+    } else {
+      state.skills.push({ id: `skill-${Date.now()}`, name, category });
+      showToast("New skill added!");
+    }
+    saveState();
+    formSkill.reset();
+    renderSkillsMatrix();
+  });
 
   formProj.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -766,7 +883,7 @@ function initModalsAndStudio() {
   document.getElementById("export-data").addEventListener("click", () => {
     const content =
       `export const PROFILE = ${JSON.stringify(PROFILE, null, 2)};\n\n` +
-      `export const SKILLS = ${JSON.stringify(SKILLS, null, 2)};\n\n` +
+      `export const SKILLS = ${JSON.stringify(state.skills, null, 2)};\n\n` +
       `export const EXPERIENCE = ${JSON.stringify(EXPERIENCE, null, 2)};\n\n` +
       `export const PROJECTS = ${JSON.stringify(state.projects, null, 2)};\n\n` +
       `export const CERTIFICATIONS = ${JSON.stringify(state.certifications, null, 2)};\n`;
@@ -780,8 +897,13 @@ function initModalsAndStudio() {
 
   document.getElementById("reset-data").addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEY);
-    state = { projects: [...DEFAULT_PROJECTS], certifications: [...DEFAULT_CERTS] };
+    state = {
+      projects: [...DEFAULT_PROJECTS],
+      certifications: [...DEFAULT_CERTS],
+      skills: normalizeSkills(SKILLS),
+    };
     updateStats();
+    renderSkillsMatrix();
     renderProjects();
     renderCertifications();
     showToast("Reset to data.js defaults");
@@ -854,4 +976,27 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     event.target.click();
   }
+});
+
+const preview = document.querySelector("#gallery-dialog");
+function openGallery(id) {
+  const title = state.projects.find(p => p.id === id).title;
+  preview.querySelector("strong").textContent = title;
+  const screens = preview.querySelectorAll("[data-screen]");
+  const image = preview.querySelector("img");
+  function select(index) {
+    const [label, file] = galleries.get(id)[index];
+    image.src = file;
+    image.alt = title + " · " + label;
+    screens.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+  }
+  screens.forEach((button, i) => {
+    button.textContent = galleries.get(id)[i][0];
+    button.onclick = () => select(i);
+  });
+  select(0);
+  preview.showModal();
+}
+preview.addEventListener("click", event => {
+  if (event.target === preview) preview.close();
 });
