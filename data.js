@@ -86,6 +86,7 @@ export const PROJECTS = [
     description:
       "I built a recruitment platform where job seekers can filter openings, save roles and track applications. Recruiters can post jobs and review applicants, while administrators manage accounts and verify recruiters.",
     tags: ["React", "Tailwind CSS", "Spring Boot", "MySQL", "AWS RDS"],
+    liveUrl: "https://job-portal-jade-phi-32.vercel.app/register",
     repoUrl: "https://github.com/Dineshreddy142/job-portal",
   },
 ];
