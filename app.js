@@ -490,7 +490,7 @@ function renderCertifications() {
         ${
           c.imageUrl
             ? isPdfUrl(c.imageUrl)
-              ? `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><div class="cert-thumb-placeholder"><span style="font-size:2rem;">📄</span><span>PDF Certificate · Click to View</span></div></button>`
+              ? `<button class="cert-thumb-wrap cert-thumb-pdf-wrap" data-cert-preview="${escapeHtml(c.id)}" title="Click to enlarge PDF certificate"><iframe class="cert-thumb-pdf" src="${safeUrl(c.imageUrl)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="${escapeHtml(c.title)}"></iframe></button>`
               : `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" /></button>`
             : ""
         }
