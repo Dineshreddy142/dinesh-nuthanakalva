@@ -9,6 +9,31 @@ import {
 
 const STORAGE_KEY = "dinesh_3d_portfolio_v3";
 
+const SKILL_CATEGORY_MAP = {
+  "Agentic AI": "AI & Agents",
+  "Google Gemini": "AI & Agents",
+  "NLP": "AI & Agents",
+  "Java": "Backend",
+  "Spring Boot": "Backend",
+  "SQL": "Backend",
+  "Maven": "Backend",
+  "JDBC": "Backend",
+  "JavaScript": "Backend",
+  "n8n": "Automation",
+  "Telegram Bot API": "Automation",
+  "REST APIs": "Automation",
+  "Google Sheets": "Automation",
+  "Workflow Automation": "Automation",
+};
+
+function normalizeSkills(list) {
+  return (list || []).map((s, idx) =>
+    typeof s === "string"
+      ? { id: `skill-${idx}-${s.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: s, category: SKILL_CATEGORY_MAP[s] || "Core" }
+      : { id: s.id || `skill-${idx}`, name: s.name, category: s.category || "Core" }
+  );
+}
+
 const galleries = new Map([
   ["job-portal", [["Home", "portal-home.jpg"], ["Job listings", "portal-jobs.jpg"]]],
   ["smartcampus360", [["Dashboard", "dashboard.jpg"], ["Sign in", "campus.jpg"]]],
@@ -198,30 +223,6 @@ function attachTilt(el, strength = 12) {
 /* ============================================================
    4. SKILLS MATRIX & STATIC SECTIONS
 ============================================================ */
-const SKILL_CATEGORY_MAP = {
-  "Agentic AI": "AI & Agents",
-  "Google Gemini": "AI & Agents",
-  "NLP": "AI & Agents",
-  "Java": "Backend",
-  "Spring Boot": "Backend",
-  "SQL": "Backend",
-  "Maven": "Backend",
-  "JDBC": "Backend",
-  "JavaScript": "Backend",
-  "n8n": "Automation",
-  "Telegram Bot API": "Automation",
-  "REST APIs": "Automation",
-  "Google Sheets": "Automation",
-  "Workflow Automation": "Automation",
-};
-
-function normalizeSkills(list) {
-  return (list || []).map((s, idx) =>
-    typeof s === "string"
-      ? { id: `skill-${idx}-${s.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name: s, category: SKILL_CATEGORY_MAP[s] || "Core" }
-      : { id: s.id || `skill-${idx}`, name: s.name, category: s.category || "Core" }
-  );
-}
 
 function renderSkillsMatrix() {
   const categories = ["All", ...new Set(state.skills.map((s) => s.category))];
