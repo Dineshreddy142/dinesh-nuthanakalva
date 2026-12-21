@@ -884,6 +884,143 @@ function initModalsAndStudio() {
     showToast("New project added!");
   });
 
+  async function extractPdfTextLines(file) {
+    const pdfjsLib = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    const lines = [];
+    const maxPages = Math.min(pdf.numPages, 2);
+    for (let p = 1; p <= maxPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const rows = new Map();
+      for (const item of content.items) {
+        const str = (item.str || "").trim();
+        if (!str) continue;
+        const y = Math.round(item.transform?.[5] || 0);
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push(str);
+      }
+      const sorted = [...rows.entries()].sort((a, b) => b[0] - a[0]);
+      for (const [, parts] of sorted) {
+        lines.push(parts.join(" ").replace(/\s+/g, " ").trim());
+      }
+    }
+    return lines;
+  }
+
+  function inferCertCategory(text) {
+    const t = text.toLowerCase();
+    if (/(gemini|artificial intelligence|\bai\b|machine learning|deep learning|genai|llm|nlp)/.test(t)) return "Artificial Intelligence";
+    if (/(aws|amazon web services|azure|google cloud|gcp|cloud|kubernetes|docker|devops)/.test(t)) return "Cloud & DevOps";
+    if (/(java|spring|node|express|backend|api|sql|mysql|database)/.test(t)) return "Backend & Data";
+    if (/(react|frontend|html|css|tailwind|javascript|web)/.test(t)) return "Web Development";
+    if (/(security|cyber|ethical)/.test(t)) return "Cybersecurity";
+    return "Certification";
+  }
+
+  function parseCertificateLines(lines, filename) {
+    const fullText = lines.join("\n");
+    const cleanFileTitle = filename
+      .replace(/\.[^.]+$/, "")
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const knownIssuers = [
+      "Google for Education",
+      "Google Cloud",
+      "Google",
+      "Amazon Web Services",
+      "AWS",
+      "Microsoft",
+      "DeepLearning.AI",
+      "Coursera",
+      "Oracle",
+      "IBM",
+      "Meta",
+      "Cisco",
+      "HackerRank",
+      "freeCodeCamp",
+      "NPTEL",
+      "MongoDB",
+      "Red Hat",
+      "Udemy",
+      "LinkedIn Learning",
+      "Seventh Horse Agri-Tech Limited",
+      "IIITDM Kancheepuram",
+      "VTU",
+    ];
+    let issuer = knownIssuers.find((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(fullText)) || "";
+    if (!issuer) {
+      issuer =
+        lines.find((l) => /(university|institute|academy|inc\.|limited|education|foundation|corp)/i.test(l) && l.length < 70) ||
+        "";
+    }
+
+    // Date or validity range
+    const rangeMatch = fullText.match(/(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\s*[-–to]+\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/i);
+    const namedDateMatch = fullText.match(
+      /((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{1,2}[/-]\d{1,2}[/-]\d{4})/i
+    );
+    const date = (rangeMatch?.[1] || namedDateMatch?.[1] || String(new Date().getFullYear())).trim();
+
+    // Credential ID & URL
+    const idMatch = fullText.match(/(?:Credential|Certificate|Verification|License)\s*(?:ID|No|#)?[:\s#-]+([A-Z0-9-]{5,})/i);
+    const urlMatch = fullText.match(/https?:\/\/[^\s)>"']+/i);
+
+    // Title heuristic: skip boilerplate, person name, dates, URLs, issuer
+    const boilerplate = /^(certificate|certificate of|this is to certify|awarded to|presented to|has successfully|successfully completed|valid|issued|date|id|verify|dinesh|nuthanakalva)/i;
+    const certKeyword = /(certified|specialization|developer|architect|associate|educator|engineer|bootcamp|fundamentals|professional|foundations|mastery|course|training|internship)/i;
+    const candidateLines = lines.filter(
+      (l) =>
+        l.length >= 6 &&
+        l.length <= 90 &&
+        !boilerplate.test(l) &&
+        l.toLowerCase() !== issuer.toLowerCase() &&
+        !l.includes(date) &&
+        !/^https?:\/\//i.test(l)
+    );
+    const title = candidateLines.find((l) => certKeyword.test(l)) || candidateLines[0] || cleanFileTitle;
+    const category = inferCertCategory(`${title} ${issuer}`);
+
+    return {
+      title,
+      issuer,
+      date,
+      category,
+      credentialId: idMatch?.[1] || "",
+      credentialUrl: urlMatch?.[0] || "",
+    };
+  }
+
+  formCert.elements.imageFile.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    showToast("Reading certificate details...");
+    try {
+      let lines = [];
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        lines = await extractPdfTextLines(file);
+      }
+      const info = parseCertificateLines(lines, file.name);
+      if (info.title && !formCert.elements.title.value.trim()) formCert.elements.title.value = info.title;
+      if (info.issuer && !formCert.elements.issuer.value.trim()) formCert.elements.issuer.value = info.issuer;
+      if (info.date && !formCert.elements.date.value.trim()) formCert.elements.date.value = info.date;
+      if (info.category && !formCert.elements.category.value.trim()) formCert.elements.category.value = info.category;
+      if (info.credentialId && !formCert.elements.credentialId.value.trim()) formCert.elements.credentialId.value = info.credentialId;
+      if (info.credentialUrl && !formCert.elements.credentialUrl.value.trim()) formCert.elements.credentialUrl.value = info.credentialUrl;
+      showToast(lines.length ? "Certificate details auto-filled! Review & click Add." : "Title filled from filename!");
+    } catch {
+      const fallback = parseCertificateLines([], file.name);
+      if (fallback.title && !formCert.elements.title.value.trim()) formCert.elements.title.value = fallback.title;
+      if (fallback.category && !formCert.elements.category.value.trim()) formCert.elements.category.value = fallback.category;
+      showToast("Filled basic details — please verify fields.");
+    }
+  });
+
   formCert.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(formCert);
