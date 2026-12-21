@@ -64,6 +64,29 @@ export const EXPERIENCE = [
 
 export const PROJECTS = [
   {
+    id: "job-portal",
+    num: "06",
+    title: "Job Portal",
+    category: "Full Stack",
+    year: "2026",
+    icon: "💼",
+    description:
+      "I built a recruitment platform where job seekers can filter openings, save roles and track applications. Recruiters can post jobs and review applicants, while administrators manage accounts and verify recruiters.",
+    tags: ["React", "Tailwind CSS", "Spring Boot", "MySQL", "AWS RDS"],
+    repoUrl: "https://github.com/Dineshreddy142/job-portal",
+  },
+  {
+    id: "smartcampus360",
+    num: "05",
+    title: "SmartCampus360",
+    category: "Full Stack",
+    year: "2026",
+    icon: "🎓",
+    description:
+      "I built a university management system with separate dashboards for students, faculty, and administrators. Students can check grades and attendance, faculty can manage exams, and administrators can track fees, housing, and placements.",
+    tags: ["React", "Node.js", "Express", "MySQL", "University ERP"],
+  },
+  {
     id: "proj-1",
     num: "01",
     title: "AI Workflow Automation",
