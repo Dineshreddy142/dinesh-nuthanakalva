@@ -417,6 +417,7 @@ body {
   color: var(--muted);
   font-size: 0.94rem;
   margin: 0.6rem 0;
+  white-space: pre-line;
 }
 
 .about-motto {

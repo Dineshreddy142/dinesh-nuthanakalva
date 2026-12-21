@@ -12,9 +12,10 @@ export const PROFILE = {
   shortName: "DINESH REDDY",
   roles: ["Agentic AI Developer", "Backend Engineer", "Workflow Architect"],
   headline: "Building Intelligent Automation Systems",
-  bio: "I'm a final-year Computer Science & Engineering student passionate about building intelligent automation systems, scalable backend architectures, and AI-driven solutions. I specialize in bridging robust backend development with cutting-edge Agentic AI workflows.",
+  bio:
+    "Hi, I'm Dinesh Reddy, a Computer Science and Engineering student passionate about building innovative solutions and exploring the possibilities of technology.\n\nI'm an aspiring Software Developer with an interest in Full-Stack Development, Artificial Intelligence, and Product Management. I enjoy turning ideas into practical applications, solving real-world problems, and continuously learning new technologies.\n\nI have hands-on experience working with Java, SQL, JavaScript, React.js, Node.js, Express.js, and MySQL. I've also gained practical exposure to agentic workflows and AI-powered applications through internship experience.\n\nCurrently, I'm focused on strengthening my programming fundamentals, improving my problem-solving skills, and building projects that combine technology with meaningful user experiences.\n\nI believe in learning by building, improving through challenges, and creating technology that makes a difference.",
   motto:
-    "Great software is not just built to work — it is built to solve real problems efficiently, intelligently, and at scale.",
+    "My Goal: To become a skilled software professional who can transform ideas into scalable, impactful digital products.",
   location: "Chennai, India",
   education: "CSE, Final Year",
   specialization: "Agentic AI + Backend",
