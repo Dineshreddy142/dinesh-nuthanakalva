@@ -419,7 +419,7 @@ function renderProjects() {
       const id = tile.dataset.projectId;
       const proj = state.projects.find((p) => p.id === id);
       const wantsPreview = event.target.closest(".gallery-preview, .plus-glyph, .live-pill-btn");
-      const targetUrl = safeUrl(proj?.liveUrl || proj?.repoUrl);
+      const targetUrl = safeUrl(proj?.liveUrl);
 
       if (!wantsPreview && targetUrl !== "#") {
         window.open(targetUrl, "_blank", "noopener");
