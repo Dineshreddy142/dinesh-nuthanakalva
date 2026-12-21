@@ -133,27 +133,4 @@ export const PROJECTS = [
   },
 ];
 
-export const CERTIFICATIONS = [
-  {
-    id: "cert-1",
-    title: "In-Plant Training Completion Certificate",
-    issuer: "Seventh Horse Agri-Tech Limited (MATIC)",
-    date: "05-06-2025 To 05-08-2025",
-    category: "Industry Training",
-    credentialId: "MATIC-IPT-2025",
-    credentialUrl: "#",
-    icon: "🏆",
-    accent: "#6366f1",
-  },
-  {
-    id: "cert-2",
-    title: "Summer Internship Record Note Book",
-    issuer: "VTU & IIITDM Kancheepuram",
-    date: "2025-2026 Credit & Grade Awarded",
-    category: "Academic Credit",
-    credentialId: "VTU-IIITDM-2025",
-    credentialUrl: "#",
-    icon: "📜",
-    accent: "#22d3ee",
-  },
-];
+export const CERTIFICATIONS = [];

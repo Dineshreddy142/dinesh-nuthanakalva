@@ -7,7 +7,7 @@ import {
   CERTIFICATIONS as DEFAULT_CERTS,
 } from "./data.js";
 
-const STORAGE_KEY = "dinesh_3d_portfolio_v3";
+const STORAGE_KEY = "dinesh_3d_portfolio_v4";
 
 const SKILL_CATEGORY_MAP = {
   "Agentic AI": "AI & Agents",
@@ -92,10 +92,15 @@ function escapeHtml(value) {
 function safeUrl(url) {
   const trimmed = String(url ?? "").trim();
   if (!trimmed || trimmed === "#") return "#";
-  if (/^(https?:\/\/|data:image\/)/i.test(trimmed) || /^[a-zA-Z0-9_./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(trimmed)) {
+  if (/^(https?:\/\/|data:image\/|data:application\/pdf)/i.test(trimmed) || /^[a-zA-Z0-9_./-]+\.(png|jpe?g|webp|gif|svg|pdf)$/i.test(trimmed)) {
     return escapeHtml(trimmed);
   }
   return "#";
+}
+
+function isPdfUrl(url) {
+  const s = String(url ?? "").trim().toLowerCase();
+  return s.startsWith("data:application/pdf") || s.endsWith(".pdf");
 }
 
 function showToast(msg) {
@@ -461,7 +466,7 @@ function renderCertifications() {
 
   const grid = document.getElementById("certs-grid");
   if (!filtered.length) {
-    grid.innerHTML = `<p style="color:var(--muted)">No matching certifications found.</p>`;
+    grid.innerHTML = `<p style="color:var(--muted)">No certifications added yet.</p>`;
     return;
   }
 
@@ -469,7 +474,13 @@ function renderCertifications() {
     .map(
       (c) => `
       <article class="card">
-        ${c.imageUrl ? `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" /></button>` : ""}
+        ${
+          c.imageUrl
+            ? isPdfUrl(c.imageUrl)
+              ? `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><div class="cert-thumb-placeholder"><span style="font-size:2rem;">📄</span><span>PDF Certificate · Click to View</span></div></button>`
+              : `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" /></button>`
+            : ""
+        }
         <div class="cert-accent-bar" style="background:${escapeHtml(c.accent || "#8b5cf6")}"></div>
         <div class="card-top">
           <span class="card-cat">${escapeHtml(c.category)}</span>
@@ -482,7 +493,7 @@ function renderCertifications() {
         <p>${escapeHtml(c.issuer)}${c.credentialId ? ` · ID: ${escapeHtml(c.credentialId)}` : ""}</p>
         <div class="card-footer">
           ${c.imageUrl
-          ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">View Certificate ↗</button>`
+          ? `<button class="btn btn-ghost btn-sm" data-cert-preview="${escapeHtml(c.id)}">${isPdfUrl(c.imageUrl) ? "View PDF ↗" : "View Certificate ↗"}</button>`
           : safeUrl(c.credentialUrl) === "#" ? "" : `<a href="${safeUrl(c.credentialUrl)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">Verify Credential ↗</a>`
         }
           ${editMode ? `<button class="delete-btn" data-del-cert="${escapeHtml(c.id)}" title="Delete certification">🗑 Delete</button>` : ""}
@@ -498,12 +509,23 @@ function renderCertifications() {
       e.stopPropagation();
       const cert = state.certifications.find((c) => c.id === el.dataset.certPreview);
       if (!cert || !cert.imageUrl) {
-        showToast("Upload a certificate image via + Add Cert");
+        showToast("Upload a certificate PDF or image via + Add Cert");
         return;
       }
       document.getElementById("cert-modal-meta").textContent = `${cert.category} · ${cert.date}`;
       document.getElementById("cert-modal-title").textContent = cert.title;
-      document.getElementById("cert-modal-img").src = cert.imageUrl;
+      const imgEl = document.getElementById("cert-modal-img");
+      const pdfEl = document.getElementById("cert-modal-pdf");
+      if (isPdfUrl(cert.imageUrl)) {
+        imgEl.style.display = "none";
+        pdfEl.style.display = "block";
+        pdfEl.src = cert.imageUrl;
+      } else {
+        pdfEl.style.display = "none";
+        pdfEl.src = "";
+        imgEl.style.display = "block";
+        imgEl.src = cert.imageUrl;
+      }
       document.getElementById("cert-modal").classList.add("open");
     });
   });
