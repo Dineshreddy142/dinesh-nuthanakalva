@@ -100,6 +100,30 @@ function safeUrl(url) {
   return "#";
 }
 
+let pdfJsPromise = null;
+async function getPdfJs() {
+  if (!pdfJsPromise) {
+    pdfJsPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs").then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+      return lib;
+    });
+  }
+  return pdfJsPromise;
+}
+
+async function renderPdfToDataUrl(src, scale = 1.6) {
+  const pdfjsLib = await getPdfJs();
+  const pdf = await pdfjsLib.getDocument(src).promise;
+  const page = await pdf.getPage(1);
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+  return canvas.toDataURL("image/png");
+}
+
 function isPdfUrl(url) {
   const s = String(url ?? "").trim().toLowerCase();
   return s.startsWith("data:application/pdf") || s.endsWith(".pdf");
@@ -502,7 +526,7 @@ function renderCertifications() {
         ${
           c.imageUrl
             ? isPdfUrl(c.imageUrl)
-              ? `<button class="cert-thumb-wrap cert-thumb-pdf-wrap" data-cert-preview="${escapeHtml(c.id)}" title="Click to enlarge PDF certificate"><iframe class="cert-thumb-pdf" src="${safeUrl(c.imageUrl)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="${escapeHtml(c.title)}"></iframe></button>`
+              ? `<button class="cert-thumb-wrap cert-thumb-pdf-wrap" data-cert-preview="${escapeHtml(c.id)}" title="Click to enlarge PDF certificate"><img class="cert-thumb-img cert-pdf-img" data-pdf-src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" /></button>`
               : `<button class="cert-thumb-wrap" data-cert-preview="${escapeHtml(c.id)}"><img class="cert-thumb-img" src="${safeUrl(c.imageUrl)}" alt="${escapeHtml(c.title)}" /></button>`
             : ""
         }
@@ -529,8 +553,16 @@ function renderCertifications() {
 
   grid.querySelectorAll(".card").forEach((card) => attachTilt(card, 12));
 
+  grid.querySelectorAll("[data-pdf-src]").forEach(async (img) => {
+    try {
+      img.src = await renderPdfToDataUrl(img.dataset.pdfSrc, 1.3);
+    } catch {
+      img.alt = "PDF Certificate";
+    }
+  });
+
   grid.querySelectorAll("[data-cert-preview]").forEach((el) => {
-    el.addEventListener("click", (e) => {
+    el.addEventListener("click", async (e) => {
       e.stopPropagation();
       const cert = state.certifications.find((c) => c.id === el.dataset.certPreview);
       if (!cert || !cert.imageUrl) {
@@ -541,14 +573,18 @@ function renderCertifications() {
       document.getElementById("cert-modal-title").textContent = cert.title;
       const imgEl = document.getElementById("cert-modal-img");
       const pdfEl = document.getElementById("cert-modal-pdf");
+      pdfEl.style.display = "none";
+      pdfEl.src = "";
+      imgEl.style.display = "block";
       if (isPdfUrl(cert.imageUrl)) {
-        imgEl.style.display = "none";
-        pdfEl.style.display = "block";
-        pdfEl.src = cert.imageUrl;
+        try {
+          imgEl.src = await renderPdfToDataUrl(cert.imageUrl, 2.0);
+        } catch {
+          imgEl.style.display = "none";
+          pdfEl.style.display = "block";
+          pdfEl.src = cert.imageUrl;
+        }
       } else {
-        pdfEl.style.display = "none";
-        pdfEl.src = "";
-        imgEl.style.display = "block";
         imgEl.src = cert.imageUrl;
       }
       document.getElementById("cert-modal").classList.add("open");
