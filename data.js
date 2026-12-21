@@ -87,50 +87,6 @@ export const PROJECTS = [
     tags: ["React", "Tailwind CSS", "Spring Boot", "MySQL", "AWS RDS"],
     repoUrl: "https://github.com/Dineshreddy142/job-portal",
   },
-  {
-    id: "proj-1",
-    num: "01",
-    title: "AI Workflow Automation",
-    category: "Agentic AI",
-    year: "2025",
-    icon: "🤖",
-    description:
-      "Designed intelligent workflow systems that automate business operations using AI models, APIs, and workflow orchestration tools like n8n and Google Gemini.",
-    tags: ["n8n", "Google Gemini", "Agentic AI", "REST APIs"],
-  },
-  {
-    id: "proj-2",
-    num: "02",
-    title: "Smart Task Manager",
-    category: "NLP & Bots",
-    year: "2025",
-    icon: "📋",
-    description:
-      "Built intelligent task management with automated status tracking, semantic duplicate detection, and real-time Telegram Bot notifications powered by NLP.",
-    tags: ["Telegram Bot", "Google Sheets", "NLP", "Automation"],
-  },
-  {
-    id: "proj-3",
-    num: "03",
-    title: "Backend API Development",
-    category: "Backend",
-    year: "2025",
-    icon: "⚙️",
-    description:
-      "Developing scalable RESTful APIs using Java and Spring Boot following industry-standard design principles, JDBC for data persistence, and Maven for build management.",
-    tags: ["Java", "Spring Boot", "JDBC", "Maven", "SQL"],
-  },
-  {
-    id: "proj-4",
-    num: "04",
-    title: "AI Agent Systems",
-    category: "Agentic AI",
-    year: "2025",
-    icon: "🧠",
-    description:
-      "Building AI assistants capable of autonomously interacting with business applications, websites, and workflow platforms using large language models.",
-    tags: ["Agentic AI", "LLMs", "Google Gemini", "Python"],
-  },
 ];
 
 export const CERTIFICATIONS = [];

@@ -7,7 +7,7 @@ import {
   CERTIFICATIONS as DEFAULT_CERTS,
 } from "./data.js";
 
-const STORAGE_KEY = "dinesh_3d_portfolio_v4";
+const STORAGE_KEY = "dinesh_3d_portfolio_v5";
 
 const SKILL_CATEGORY_MAP = {
   "Agentic AI": "AI & Agents",
@@ -416,10 +416,19 @@ function renderProjects() {
     tile.addEventListener("click", event => {
       if (event.target.closest("a")) return;
       hudAudio.click();
-      if (galleries.has(tile.dataset.projectId)) {
-        openGallery(tile.dataset.projectId);
+      const id = tile.dataset.projectId;
+      const proj = state.projects.find((p) => p.id === id);
+      const wantsPreview = event.target.closest(".gallery-preview, .plus-glyph, .live-pill-btn");
+      const targetUrl = safeUrl(proj?.liveUrl || proj?.repoUrl);
+
+      if (!wantsPreview && targetUrl !== "#") {
+        window.open(targetUrl, "_blank", "noopener");
+        return;
+      }
+      if (galleries.has(id)) {
+        openGallery(id);
       } else {
-        openProjectModal(tile.dataset.projectId);
+        openProjectModal(id);
       }
     });
   });
