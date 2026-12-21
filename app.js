@@ -58,6 +58,7 @@ function loadState() {
         projects: Array.isArray(parsed.projects) ? parsed.projects : [...DEFAULT_PROJECTS],
         certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [...DEFAULT_CERTS],
         skills: Array.isArray(parsed.skills) ? normalizeSkills(parsed.skills) : normalizeSkills(SKILLS),
+        resumeUrl: typeof parsed.resumeUrl === "string" ? parsed.resumeUrl : (PROFILE.resumeUrl || ""),
       };
     }
   } catch (_) { }
@@ -65,6 +66,7 @@ function loadState() {
     projects: [...DEFAULT_PROJECTS],
     certifications: [...DEFAULT_CERTS],
     skills: normalizeSkills(SKILLS),
+    resumeUrl: PROFILE.resumeUrl || "",
   };
 }
 
@@ -768,19 +770,30 @@ function initModalsAndStudio() {
   const tabProj = document.getElementById("tab-proj");
   const tabCert = document.getElementById("tab-cert");
   const tabSkill = document.getElementById("tab-skill");
+  const tabCv = document.getElementById("tab-cv");
   const formProj = document.getElementById("form-project");
   const formCert = document.getElementById("form-cert");
   const formSkill = document.getElementById("form-skill");
+  const formCv = document.getElementById("form-cv");
   let editingSkillId = null;
 
+  const updateCvStatus = () => {
+    const el = document.getElementById("cv-status-text");
+    if (!el) return;
+    el.textContent = state.resumeUrl ? "CV is uploaded and ready for Download CV!" : "No CV uploaded yet.";
+  };
+
   const switchStudioTab = (tab) => {
-    const active = tab === "cert" || tab === "skill" ? tab : "proj";
+    const active = tab === "cert" || tab === "skill" || tab === "cv" ? tab : "proj";
     tabProj.classList.toggle("active", active === "proj");
     tabCert.classList.toggle("active", active === "cert");
     tabSkill.classList.toggle("active", active === "skill");
+    tabCv.classList.toggle("active", active === "cv");
     formProj.style.display = active === "proj" ? "flex" : "none";
     formCert.style.display = active === "cert" ? "flex" : "none";
     formSkill.style.display = active === "skill" ? "flex" : "none";
+    formCv.style.display = active === "cv" ? "flex" : "none";
+    if (active === "cv") updateCvStatus();
   };
 
   const openStudio = (tab = "proj") => {
@@ -863,6 +876,31 @@ function initModalsAndStudio() {
     formSkill.reset();
     document.getElementById("skill-submit-btn").textContent = "Add Skill";
     switchStudioTab("skill");
+  });
+  tabCv.addEventListener("click", () => switchStudioTab("cv"));
+
+  formCv.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(formCv);
+    const file = fd.get("cvFile");
+    let cvUrl = (fd.get("cvUrl") || "").trim();
+    if (file && file.size > 0) {
+      cvUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+    if (!cvUrl) {
+      showToast("Please select a PDF file or enter a CV URL");
+      return;
+    }
+    state.resumeUrl = cvUrl;
+    saveState();
+    updateCvStatus();
+    formCv.reset();
+    showToast("CV saved! Download CV button is now active.");
   });
 
   formSkill.addEventListener("submit", (e) => {
@@ -1078,8 +1116,9 @@ function initModalsAndStudio() {
   });
 
   document.getElementById("export-data").addEventListener("click", () => {
+    const exportedProfile = { ...PROFILE, resumeUrl: state.resumeUrl || "" };
     const content =
-      `export const PROFILE = ${JSON.stringify(PROFILE, null, 2)};\n\n` +
+      `export const PROFILE = ${JSON.stringify(exportedProfile, null, 2)};\n\n` +
       `export const SKILLS = ${JSON.stringify(state.skills, null, 2)};\n\n` +
       `export const EXPERIENCE = ${JSON.stringify(EXPERIENCE, null, 2)};\n\n` +
       `export const PROJECTS = ${JSON.stringify(state.projects, null, 2)};\n\n` +
@@ -1098,8 +1137,10 @@ function initModalsAndStudio() {
       projects: [...DEFAULT_PROJECTS],
       certifications: [...DEFAULT_CERTS],
       skills: normalizeSkills(SKILLS),
+      resumeUrl: PROFILE.resumeUrl || "",
     };
     updateStats();
+    updateCvStatus();
     renderSkillsMatrix();
     renderProjects();
     renderCertifications();
@@ -1166,9 +1207,17 @@ function initThemeAndCV() {
 
   document.getElementById("download-cv-btn").addEventListener("click", () => {
     hudAudio.click();
-    const url = safeUrl(PROFILE.resumeUrl);
+    const raw = state.resumeUrl || PROFILE.resumeUrl || "";
+    const url = safeUrl(raw);
     if (url === "#") {
-      showToast("Add your resume PDF path to PROFILE.resumeUrl in data.js");
+      showToast("Unlock Owner Mode (🔒) → + Manage → 📄 CV to upload your Resume PDF");
+      return;
+    }
+    if (raw.startsWith("data:application/pdf")) {
+      const a = document.createElement("a");
+      a.href = raw;
+      a.download = "Dinesh_Reddy_CV.pdf";
+      a.click();
       return;
     }
     window.open(url, "_blank", "noopener");
