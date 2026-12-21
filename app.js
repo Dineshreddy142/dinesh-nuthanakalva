@@ -378,13 +378,16 @@ function renderProjects() {
 
   grid.innerHTML = filtered
     .map(
-      (p) => `
+      (p) => {
+        const liveHref = safeUrl(p.liveUrl);
+        const hasLive = liveHref !== "#";
+        return `
       <article class="project-tile" data-project-id="${escapeHtml(p.id)}">
         ${galleries.has(p.id) ? `
-          <button class="gallery-preview" aria-label="Preview ${escapeHtml(p.title)}">
-            <img src="${galleries.get(p.id)[0][1]}" loading="lazy" alt="${escapeHtml(p.title)} with sample data">
-            <span>View website preview ↗</span>
-          </button>
+          <a class="gallery-preview" href="${hasLive ? liveHref : "#"}" ${hasLive ? 'target="_blank" rel="noopener"' : ""} aria-label="Open ${escapeHtml(p.title)}">
+            <img src="${galleries.get(p.id)[0][1]}" loading="lazy" alt="${escapeHtml(p.title)} preview">
+            <span>${hasLive ? "Open live website ↗" : "View website preview ↗"}</span>
+          </a>
         ` : `<div class="project-stage-preview">
           <div class="project-mini-app">
             <div class="mini-app-top">
@@ -396,32 +399,33 @@ function renderProjects() {
             </div>
             <div class="mini-app-cta">${escapeHtml(p.category)} · ${escapeHtml(p.year)}</div>
           </div>
-          <button class="live-pill-btn" aria-label="Details for ${escapeHtml(p.title)}">Project details ↗</button>
+          ${hasLive ? `<a class="live-pill-btn" href="${liveHref}" target="_blank" rel="noopener">Open live project ↗</a>` : `<button type="button" class="live-pill-btn" aria-label="Details for ${escapeHtml(p.title)}">Project details ↗</button>`}
         </div>`}
         <div class="project-tile-body">
           <div class="project-title-plus">
             <h3>${escapeHtml(p.title)}</h3>
-            <span class="plus-glyph" aria-hidden="true">+</span>
+            <button type="button" class="plus-glyph" title="View screenshots & details" aria-label="Details for ${escapeHtml(p.title)}">+</button>
           </div>
           <p>${escapeHtml(p.description)}</p>
           <div class="project-stack-mono">${p.tags.map((t) => escapeHtml(t).toUpperCase()).join(" · ")}</div>
-          ${p.id === "job-portal" && safeUrl(p.repoUrl) !== "#" ? `<a href="${safeUrl(p.repoUrl)}" class="btn btn-outline btn-sm project-source" target="_blank" rel="noopener">View code on GitHub ↗</a>` : ""}
-          ${editMode ? `<div class="tile-footer"><button class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button></div>` : ""}
+          ${editMode ? `<div class="tile-footer"><button type="button" class="delete-btn" data-del-proj="${escapeHtml(p.id)}" title="Delete project">🗑 Delete</button></div>` : ""}
         </div>
-      </article>`
+      </article>`;
+      }
     )
     .join("");
 
   grid.querySelectorAll(".project-tile").forEach((tile) => {
     tile.addEventListener("click", event => {
-      if (event.target.closest("a")) return;
+      if (event.target.closest("a[target='_blank']")) return;
+      event.preventDefault();
       hudAudio.click();
       const id = tile.dataset.projectId;
       const proj = state.projects.find((p) => p.id === id);
-      const wantsPreview = event.target.closest(".gallery-preview, .plus-glyph, .live-pill-btn");
+      const wantsDetails = event.target.closest(".plus-glyph");
       const targetUrl = safeUrl(proj?.liveUrl);
 
-      if (!wantsPreview && targetUrl !== "#") {
+      if (!wantsDetails && targetUrl !== "#") {
         window.open(targetUrl, "_blank", "noopener");
         return;
       }
@@ -1012,18 +1016,21 @@ document.addEventListener("keydown", event => {
 
 const preview = document.querySelector("#gallery-dialog");
 function openGallery(id) {
-  const title = state.projects.find(p => p.id === id).title;
+  const proj = state.projects.find((p) => p.id === id);
+  const screensList = galleries.get(id);
+  if (!proj || !screensList?.length || !preview) return;
+  const title = proj.title;
   preview.querySelector("strong").textContent = title;
   const screens = preview.querySelectorAll("[data-screen]");
   const image = preview.querySelector("img");
   function select(index) {
-    const [label, file] = galleries.get(id)[index];
+    const [label, file] = screensList[index];
     image.src = file;
     image.alt = title + " · " + label;
     screens.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
   }
   screens.forEach((button, i) => {
-    button.textContent = galleries.get(id)[i][0];
+    button.textContent = screensList[i][0];
     button.onclick = () => select(i);
   });
   select(0);
