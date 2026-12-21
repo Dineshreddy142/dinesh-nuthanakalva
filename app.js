@@ -7,7 +7,7 @@ import {
   CERTIFICATIONS as DEFAULT_CERTS,
 } from "./data.js";
 
-const STORAGE_KEY = "dinesh_3d_portfolio_v2";
+const STORAGE_KEY = "dinesh_3d_portfolio_v3";
 
 const galleries = new Map([
   ["job-portal", [["Home", "portal-home.jpg"], ["Job listings", "portal-jobs.jpg"]]],
