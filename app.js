@@ -726,13 +726,37 @@ function initModalsAndStudio() {
   };
   document.getElementById("copy-email-btn").addEventListener("click", copyEmail);
 
-  // Contact Form -> opens pre-filled mailto & confirms
-  document.getElementById("contact-form").addEventListener("submit", (e) => {
+  // Contact Form -> submits via FormSubmit AJAX with mailto fallback
+  document.getElementById("contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const fd = new FormData(e.target);
+    const form = e.target;
+    const btn = document.getElementById("contact-submit-btn");
+    const fd = new FormData(form);
     const name = fd.get("name").trim();
     const email = fd.get("email").trim();
     const msg = fd.get("message").trim();
+
+    if (PROFILE.formEndpoint) {
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      try {
+        const res = await fetch(PROFILE.formEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ name, email, message: msg, _subject: `Portfolio Inquiry from ${name}` }),
+        });
+        if (res.ok) {
+          form.reset();
+          showToast("Message sent directly to Dinesh!");
+          btn.disabled = false;
+          btn.textContent = "✈ Send Message →";
+          return;
+        }
+      } catch (_) {}
+      btn.disabled = false;
+      btn.textContent = "✈ Send Message →";
+    }
+
     const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
     const body = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
@@ -1127,14 +1151,104 @@ document.getElementById("cert-search").addEventListener("input", (e) => {
   renderCertifications();
 });
 
+function initThemeAndCV() {
+  const toggleBtn = document.getElementById("theme-toggle");
+  const applyTheme = (isLight) => {
+    document.documentElement.classList.toggle("light", isLight);
+    toggleBtn.textContent = isLight ? "🌙" : "☀️";
+    localStorage.setItem("portfolio_theme", isLight ? "light" : "dark");
+  };
+  applyTheme(localStorage.getItem("portfolio_theme") === "light");
+  toggleBtn.addEventListener("click", () => {
+    hudAudio.click();
+    applyTheme(!document.documentElement.classList.contains("light"));
+  });
+
+  document.getElementById("download-cv-btn").addEventListener("click", () => {
+    hudAudio.click();
+    const url = safeUrl(PROFILE.resumeUrl);
+    if (url === "#") {
+      showToast("Add your resume PDF path to PROFILE.resumeUrl in data.js");
+      return;
+    }
+    window.open(url, "_blank", "noopener");
+  });
+}
+
+function initScrollReveal() {
+  const targets = document.querySelectorAll(".bento-card, .reveal");
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("in"));
+    return;
+  }
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+  targets.forEach((el) => {
+    el.classList.add("reveal");
+    obs.observe(el);
+  });
+}
+
+async function initGitHubActivity() {
+  const summaryEl = document.getElementById("github-summary");
+  const reposEl = document.getElementById("github-repos");
+  const username = (PROFILE.github || "").replace(/\/+$/, "").split("/").pop() || "Dineshreddy142";
+  try {
+    const [userRes, reposRes] = await Promise.all([
+      fetch(`https://api.github.com/users/${encodeURIComponent(username)}`),
+      fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=3`),
+    ]);
+    if (!userRes.ok || !reposRes.ok) throw new Error("GitHub API unavailable");
+    const user = await userRes.json();
+    const repos = await reposRes.json();
+
+    summaryEl.innerHTML = `
+      <span>Repos: <strong>${escapeHtml(user.public_repos)}</strong></span>
+      <span>·</span>
+      <span>Followers: <strong>${escapeHtml(user.followers)}</strong></span>
+      <span>·</span>
+      <a href="${safeUrl(user.html_url)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none;">@${escapeHtml(user.login)} ↗</a>
+    `;
+
+    reposEl.innerHTML = repos
+      .map(
+        (r) => `
+        <a class="gh-repo-card" href="${safeUrl(r.html_url)}" target="_blank" rel="noopener">
+          <strong>${escapeHtml(r.name)} ↗</strong>
+          <p>${escapeHtml(r.description || "Repository on GitHub")}</p>
+          <div class="gh-repo-meta">
+            <span>${escapeHtml(r.language || "Code")}</span>
+            <span>★ ${escapeHtml(r.stargazers_count)}</span>
+          </div>
+        </a>`
+      )
+      .join("");
+  } catch {
+    summaryEl.textContent = `@${username}`;
+    reposEl.innerHTML = `<a class="gh-repo-card" href="${safeUrl(PROFILE.github)}" target="_blank" rel="noopener"><strong>View GitHub Profile ↗</strong><p>Explore repositories on GitHub.</p></a>`;
+  }
+}
+
 initSceneControls();
 initCursorAndScroll();
+initThemeAndCV();
 initNavScrollSpy();
 renderStaticSections();
 
 renderProjects();
 renderCertifications();
 initModalsAndStudio();
+initScrollReveal();
+initGitHubActivity();
 
 const menu = document.querySelector("#menu");
 const nav = document.querySelector(".nav-pill");

@@ -4,12 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070612" />
-  <meta name="description" content="Nuthanakalva Dinesh Reddy — Agentic AI Developer & Backend Engineer." />
-  <title>Dinesh Reddy — AI & Backend Developer</title>
+  <meta name="description" content="Nuthanakalva Dinesh Reddy — Full-Stack Developer, Agentic AI & Backend Engineer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nuthanakalvadineshreddy.me/" />
+  <meta property="og:title" content="Dinesh Reddy — Developer Portfolio" />
+  <meta property="og:description" content="Computer Science & Engineering student building Full-Stack Web Apps, Agentic AI Workflows, and Scalable Backends." />
+  <meta property="og:image" content="https://nuthanakalvadineshreddy.me/dinesh.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,sans-serif' font-weight='800' font-size='34'%3ED%3C/text%3E%3C/svg%3E" />
+  <title>Dinesh Reddy — AI &amp; Backend Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
 <svg style="position:absolute" width="0" height="0" aria-hidden="true"><symbol id="Volume2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path></symbol>
@@ -50,6 +57,7 @@
     <div class="nav-actions">
       <a class="btn btn-primary talk" href="#contact">Let’s Talk <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#ArrowUpRight"/></svg></a>
       <button class="btn btn-ghost" id="menu" aria-label="Navigation" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#Menu"/></svg></button>
+      <button class="btn btn-ghost btn-sm" id="theme-toggle" title="Toggle Dark / Light Mode" aria-label="Toggle Theme">☀️</button>
       <button class="btn btn-ghost btn-sm" id="open-cmd" title="Command Palette (Ctrl+K)" aria-label="Commands"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#Search"/></svg></button>
       <button class="btn btn-ghost btn-sm" aria-label="Toggle sound" id="sound-toggle" aria-pressed="false" title="Toggle Audio">
         <span id="sound-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#VolumeX"/></svg></span>
@@ -68,6 +76,7 @@
         <p class="hero-bio">I build AI agents, automate workflows, and develop backend services with Java and Spring Boot.</p>
         <div class="hero-buttons">
           <a href="#projects" class="btn btn-primary">View Projects <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#ArrowUpRight"/></svg></a>
+          <button id="download-cv-btn" class="btn btn-outline">⬇ Download CV</button>
           <button id="open-intro-video" class="btn btn-outline"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><use href="#CirclePlay"/></svg> Watch Intro</button>
         </div>
         <div class="social-row">
@@ -160,6 +169,18 @@
       </div>
     </section>
 
+    <!-- Row 3.5: Live GitHub Activity -->
+    <section id="github-activity" class="bento-card github-bento reveal">
+      <div class="bento-head-split">
+        <div class="card-head-inline">
+          <span class="icon-badge"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><use href="#Github"/></svg></span>
+          <h2>GitHub Activity</h2>
+        </div>
+        <div id="github-summary" class="github-summary">Loading GitHub stats...</div>
+      </div>
+      <div id="github-repos" class="github-repos-grid"></div>
+    </section>
+
     <!-- Row 4: Certifications Bento -->
     <section id="certifications" class="bento-card certs-bento">
       <div class="bento-head-split">
@@ -221,7 +242,7 @@
           <input name="email" type="email" required placeholder="Your Email" />
         </div>
         <textarea name="message" rows="3" required placeholder="Your Message"></textarea>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Open Email Draft ↗</button>
+        <button type="submit" id="contact-submit-btn" class="btn btn-primary" style="width:100%;">✈ Send Message →</button>
       </form>
     </section>
   </main>
@@ -388,6 +409,6 @@
       }
     }
   </script>
-  <script type="module" src="app.js?v=12"></script>
+  <script type="module" src="app.js?v=13"></script>
 </body>
 </html>
