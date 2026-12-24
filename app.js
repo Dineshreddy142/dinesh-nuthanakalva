@@ -1213,10 +1213,16 @@ function initNavScrollSpy() {
     .filter(Boolean);
 
   function updateNavigation() {
+    if (!sections.length) return;
+    const ordered = [...sections].sort(
+      (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top
+    );
+    const threshold = Math.max(120, innerHeight * 0.35);
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const current = atEnd ? sections.at(-1) :
-      sections.filter(section => section.getBoundingClientRect().top <= innerHeight * 0.35).at(-1) || sections[0];
-    links.forEach(link => {
+    const current = atEnd
+      ? ordered.at(-1)
+      : ordered.filter((section) => section.getBoundingClientRect().top <= threshold).at(-1) || ordered[0];
+    links.forEach((link) => {
       const active = link.dataset.section === current.id;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "location");
